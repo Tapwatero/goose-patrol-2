@@ -21,7 +21,7 @@ public final class GameConfig {
   /**
    * How long the student takes to go from standing still to full speed, in seconds (FR_MOVE).
    */
-  public static final float STUDENT_SPEED_UP_SECONDS = 0.5f;
+  public static final float STUDENT_SPEED_UP_SECONDS = 0.1f;
 
   /** How big the student is drawn, the collision box stays the same. */
   public static final float DRAW_SCALE = 0.75f;
@@ -30,7 +30,7 @@ public final class GameConfig {
    * How long the student takes to stop from full speed, in seconds (FR_MOVE). Turning back sheds speed at the same
    * rate.
    */
-  public static final float STUDENT_STOP_SECONDS = 0.5f;
+  public static final float STUDENT_STOP_SECONDS = 0.1f;
 
   /** The amount of stamina the player starts with. */
   public static final float PLAYER_STAMINA = 20f;
