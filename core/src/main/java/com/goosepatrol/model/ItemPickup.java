@@ -5,10 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * An invisible zone on the map that gives the student an item and a story message the first time they walk into it
+ * An item icon on the map that gives the student an item and a story message the first time they walk into it
  * (FR_EVENT_HIDDEN). Each one fires once per run.
  */
-public class HiddenEvent {
+public class ItemPickup {
 
   /** The name of the free coffee zone in the map's events layer. */
   public static final String FREE_COFFEE_ZONE = "free-coffee";
@@ -20,15 +20,15 @@ public class HiddenEvent {
   private final Items reward;
   private final String story;
 
-  public HiddenEvent(ZoneTrigger trigger, Items reward, String story) {
+  public ItemPickup(ZoneTrigger trigger, Items reward, String story) {
     this.trigger = trigger;
     this.reward = reward;
     this.story = story;
   }
 
-  /** Makes the run's hidden events from the zones the map names. A zone the map leaves out has no event. */
-  public static List<HiddenEvent> fromMap(CampusMap map) {
-    List<HiddenEvent> events = new ArrayList<>();
+  /** Makes the run's pickup items from the zones the map names. A zone the map leaves out has no item. */
+  public static List<ItemPickup> fromMap(CampusMap map) {
+    List<ItemPickup> events = new ArrayList<>();
     addIfOnMap(events, map.getEventZone(FREE_COFFEE_ZONE), Items.COFFEE,
         "Free coffee stand!\n+1 coffee");
     addIfOnMap(events, map.getEventZone(FIRE_DRILL_ZONE), Items.BREAD,
@@ -36,11 +36,11 @@ public class HiddenEvent {
     return events;
   }
 
-  private static void addIfOnMap(List<HiddenEvent> events, Rectangle zone, Items reward, String story) {
+  private static void addIfOnMap(List<ItemPickup> events, Rectangle zone, Items reward, String story) {
     if (zone != null) {
       ZoneTrigger trigger = new ZoneTrigger(zone.x, zone.y, zone.width, zone.height,
           zone.x + zone.width / 2, zone.y + zone.height / 2);
-      events.add(new HiddenEvent(trigger, reward, story));
+      events.add(new ItemPickup(trigger, reward, story));
     }
   }
 
@@ -55,5 +55,9 @@ public class HiddenEvent {
 
   public String getStory() {
     return story;
+  }
+
+  public ZoneTrigger getTrigger(){
+    return trigger;
   }
 }

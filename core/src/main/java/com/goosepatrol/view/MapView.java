@@ -1,11 +1,15 @@
 package com.goosepatrol.view;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.goosepatrol.model.GameSession;
+import com.goosepatrol.model.ItemPickup;
 import com.goosepatrol.model.GameConfig;
+import com.goosepatrol.model.Items;
 
 /**
  * Renders the CampusMap loaded in the current session
@@ -14,6 +18,9 @@ public class MapView {
 
   private final GameSession session;
   private final OrthogonalTiledMapRenderer mapRenderer;
+
+  private final Texture coffeeItemTexture = new Texture("items/Coffee.png");
+  private final Texture breadItemTexture = new Texture("items/Bread.png");
 
   public MapView(GameSession session, TiledMap tiledMap) {
     this.session = session;
@@ -28,6 +35,41 @@ public class MapView {
     mapRenderer.setView(cam);
     mapRenderer.render();
   }
+  /**
+   * Draws the item pickup icons on the map. Called in GameScreen render()
+   *
+   */
+  public void drawItems(SpriteBatch batch, OrthographicCamera cam) {
+    batch.setProjectionMatrix(cam.combined);
+    batch.begin();
+    for (ItemPickup item : session.getItemPickups()) {
+      if (!item.getTrigger().hasBeenMet()){
+          Texture pickup_texture;
+          switch (item.getReward()) {
+            case BREAD:
+              pickup_texture=breadItemTexture;
+              break;
+            case COFFEE:
+              pickup_texture=coffeeItemTexture;
+              break;
+          
+            default:
+              pickup_texture=coffeeItemTexture;
+              break;
+          }
+          drawCentred(batch, pickup_texture, item.getTrigger().getSpawnX(), item.getTrigger().getSpawnY());
+    }
+      }
+    batch.end();
+  }
+
+  private static void drawCentred(SpriteBatch batch, Texture picture, float x, float y) {
+    float scale = GameConfig.MAP_SCALE;
+    float width = picture.getWidth() * scale;
+    float height = picture.getHeight() * scale;
+    batch.draw(picture, x * scale - width / 2, y * scale - height / 2, width, height);
+  }
+
 
   /**
    * Constrains the camera to the bounds of the map so that out-of-bounds areas

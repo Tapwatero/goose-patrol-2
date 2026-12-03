@@ -24,6 +24,10 @@ public class ZoneTrigger {
     return false;
   }
 
+  public boolean hasBeenMet(){
+    return triggered;
+  }
+
   public float getSpawnX(){
     return spawnX;
   }

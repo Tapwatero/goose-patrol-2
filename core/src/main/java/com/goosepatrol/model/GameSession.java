@@ -28,7 +28,7 @@ public class GameSession {
   private final List<Goose> geese = new ArrayList<>();
   private final List<Bread> bread = new ArrayList<>();
   private final List<Egg> eggs = new ArrayList<>();
-  private final List<HiddenEvent> hiddenEvents;
+  private final List<ItemPickup> itemPickups;
 
   // Every run opens waiting for the start key (FR_PAUSE).
   private RunState state = RunState.READY;
@@ -57,7 +57,7 @@ public class GameSession {
     this.map = map;
     this.player = player;
     this.spawner = spawner;
-    this.hiddenEvents = HiddenEvent.fromMap(map);
+    this.itemPickups = ItemPickup.fromMap(map);
   }
 
   /**
@@ -110,7 +110,7 @@ public class GameSession {
   // FR_EVENT_EFFECT, FR_EVENT_COUNT).
   private void updateHiddenEvents() {
     Rectangle student = player.getBounds();
-    for (HiddenEvent event : hiddenEvents) {
+    for (ItemPickup event : itemPickups) {
       if (event.check(student)) {
         inventory.addItem(event.getReward(), 1);
         setHudMessage(event.getStory(), 5);
@@ -283,6 +283,10 @@ public class GameSession {
 
   public List<Egg> getEggs() {
     return Collections.unmodifiableList(eggs);
+  }
+
+  public List<ItemPickup> getItemPickups(){
+    return Collections.unmodifiableList(itemPickups);
   }
 
   public GooseMan getGooseMan(){
