@@ -9,7 +9,6 @@ import com.badlogic.gdx.math.MathUtils;
 import com.goosepatrol.model.GameSession;
 import com.goosepatrol.model.ItemPickup;
 import com.goosepatrol.model.GameConfig;
-import com.goosepatrol.model.Items;
 
 /**
  * Renders the CampusMap loaded in the current session
@@ -21,6 +20,7 @@ public class MapView {
 
   private final Texture coffeeItemTexture = new Texture("items/Coffee.png");
   private final Texture breadItemTexture = new Texture("items/Bread.png");
+  private final Texture lanyardItemTexture = new Texture("items/Lanyard.png");
 
   public MapView(GameSession session, TiledMap tiledMap) {
     this.session = session;
@@ -51,6 +51,9 @@ public class MapView {
               break;
             case COFFEE:
               pickup_texture=coffeeItemTexture;
+              break;
+            case LANYARD:
+              pickup_texture=lanyardItemTexture;
               break;
           
             default:

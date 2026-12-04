@@ -222,6 +222,9 @@ public class GameSession {
             inventory.addItem(Items.BREAD, 1);
           }
           break;
+        case LANYARD:
+          //Active effect TBD.
+          break;
       }
     }
   }

@@ -32,6 +32,7 @@ public class Hud {
 
   private final Texture coffeeItemTexture = new Texture("items/Coffee.png");
   private final Texture breadItemTexture = new Texture("items/Bread.png");
+  private final Texture lanyardItemTexture = new Texture("items/Lanyard.png");
   private final int itemSize = 16 * INVENTORY_SCALE;
   private final int itemGap = itemSize + INVENTORY_SCALE;
 
@@ -86,6 +87,11 @@ public class Hud {
           font.draw(batch, "2 (x" + session.getInventory().getItemCount(Items.BREAD) + ")", inventoryX + INVENTORY_SCALE + itemGap, inventoryY - INVENTORY_SCALE);
         else
           font.draw(batch, formatTime(boostTime), inventoryX + INVENTORY_SCALE + itemGap, inventoryY - INVENTORY_SCALE);
+      }
+
+      if (session.getInventory().getItemCount(Items.LANYARD) > 0) {
+        batch.draw(lanyardItemTexture, inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
+          font.draw(batch, "3 (x" + session.getInventory().getItemCount(Items.LANYARD) + ")", inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY - INVENTORY_SCALE);
       }
     }
   }

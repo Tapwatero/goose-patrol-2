@@ -3,6 +3,7 @@ package com.goosepatrol.model;
 public class Inventory {
     private int coffeeCount;
     private int breadCount;
+    private int lanyardCount; //single item so only 0 or 1
 
     public Inventory() {
         this.coffeeCount = 0;
@@ -22,6 +23,9 @@ public class Inventory {
             case BREAD:
                 breadCount += count;
                 break;
+            case LANYARD:
+                lanyardCount+=1;
+                break;
         }
     }
 
@@ -39,6 +43,9 @@ public class Inventory {
                     return true;
                 }
                 break;
+            case LANYARD:
+                //No count depletion planned yet
+                break;
         }
         return false;
     }
@@ -49,6 +56,8 @@ public class Inventory {
                 return coffeeCount;
             case BREAD:
                 return breadCount;
+            case LANYARD:
+                return lanyardCount;
             default:
                 return 0;
         }

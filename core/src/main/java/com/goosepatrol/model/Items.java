@@ -4,4 +4,5 @@ package com.goosepatrol.model;
 public enum Items {
   COFFEE,
   BREAD,
+  LANYARD,
 }

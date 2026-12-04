@@ -16,6 +16,8 @@ public class ItemPickup {
   /** The name of the fire drill zone in the map's events layer. */
   public static final String FIRE_DRILL_ZONE = "fire-drill";
 
+  public static final String LANYARD_ZONE ="lanyard";
+
   private final ZoneTrigger trigger;
   private final Items reward;
   private final String story;
@@ -28,12 +30,13 @@ public class ItemPickup {
 
   /** Makes the run's pickup items from the zones the map names. A zone the map leaves out has no item. */
   public static List<ItemPickup> fromMap(CampusMap map) {
-    List<ItemPickup> events = new ArrayList<>();
-    addIfOnMap(events, map.getEventZone(FREE_COFFEE_ZONE), Items.COFFEE,
+    List<ItemPickup> itemPickups = new ArrayList<>();
+    addIfOnMap(itemPickups, map.getEventZone(FREE_COFFEE_ZONE), Items.COFFEE,
         "Free coffee stand!\n+1 coffee");
-    addIfOnMap(events, map.getEventZone(FIRE_DRILL_ZONE), Items.BREAD,
+    addIfOnMap(itemPickups, map.getEventZone(FIRE_DRILL_ZONE), Items.BREAD,
         "Fire drill! Someone left their lunch behind.\n+1 bread");
-    return events;
+    addIfOnMap(itemPickups, map.getEventZone(LANYARD_ZONE), Items.LANYARD, "Must be Gooseman's ID.\nLanyard found");
+    return itemPickups;
   }
 
   private static void addIfOnMap(List<ItemPickup> events, Rectangle zone, Items reward, String story) {
