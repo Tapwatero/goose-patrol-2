@@ -121,6 +121,9 @@ public class PlayerView {
     shapeRenderer.setProjectionMatrix(cam.combined);
     shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
     drawStaminaBar(player);
+    if (player.getShield() > 0) {
+      drawShieldBar(player);
+    }
     shapeRenderer.end();
   }
 
@@ -140,6 +143,24 @@ public class PlayerView {
     // Filled section (remaining stamina)
     shapeRenderer.setColor(1.0f, 0.3f, 0.1f, 1f);
     shapeRenderer.rect(x, y, BAR_WIDTH * filled * scale, BAR_HEIGHT * scale);
+  }
+
+  private void drawShieldBar(Player player) {
+    Rectangle box = player.getBounds();
+    float scale = GameConfig.MAP_SCALE;
+    float x = (box.x - (BAR_WIDTH - box.width)/2) * scale;
+    float y = ((box.y - (BAR_HEIGHT - box.height)/2) + SPRITE_HEIGHT/1.35f) * scale;
+    float filled = (float) player.getShield() / GameConfig.PLAYER_STAMINA;
+
+    // Outline
+    shapeRenderer.setColor(0f, 0f, 0f, 1f);
+    shapeRenderer.rect(x-4, y+37, BAR_WIDTH * scale + 8, BAR_HEIGHT * scale + 8);
+    // Background
+    shapeRenderer.setColor(0.2f, 0.2f, 0.2f, 1f);
+    shapeRenderer.rect(x, y+40, BAR_WIDTH * scale, BAR_HEIGHT * scale);
+    // Filled section (remaining stamina)
+    shapeRenderer.setColor(0.1f, 0.3f, 1.0f, 1f);
+    shapeRenderer.rect(x, y+40, BAR_WIDTH * filled * scale, BAR_HEIGHT * scale);
   }
 
   public void dispose() {

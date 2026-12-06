@@ -44,7 +44,10 @@ public class Inventory {
                 }
                 break;
             case LANYARD:
-                //No count depletion planned yet
+                if (lanyardCount > 0) {
+                    lanyardCount--;
+                    return true;
+                }
                 break;
         }
         return false;

@@ -48,8 +48,8 @@ public class GameSession {
   private double announcementTime;
 
   /** Makes a run with no geese that waits for the start key, for tests. */
-  public GameSession(GameClock clock, CampusMap map, Player player, SoundSystem sound) {
-    this(clock, map, player, null, sound);
+  public GameSession(GameClock clock, CampusMap map, Player player) {
+    this(clock, map, player, null, null);
   }
 
   /** Makes a run that waits for the start key. The game builds runs with GameSetup#newSession(CampusMap). */
@@ -59,7 +59,9 @@ public class GameSession {
     this.player = player;
     this.spawner = spawner;
     this.sound = sound;
-    sound.create();
+    if (sound != null) {
+      sound.create();
+    }
     this.itemPickups = ItemPickup.fromMap(map);
   }
 
@@ -68,7 +70,9 @@ public class GameSession {
    */
   public void start() {
     if (state == RunState.READY) {
-      sound.playMusic(sound.music_default, GameConfig.MUSIC_VOLUME);
+      if (sound != null) {
+        sound.playMusic(sound.music_default, GameConfig.MUSIC_VOLUME);
+      }
       state = RunState.PLAYING;
     }
   }
@@ -79,10 +83,14 @@ public class GameSession {
   public void togglePause() {
     if (state == RunState.PLAYING) {
       state = RunState.PAUSED;
-      sound.pauseMusic();
+      if (sound != null) {
+        sound.pauseMusic();
+      }
     } else if (state == RunState.PAUSED) {
       state = RunState.PLAYING;
-      sound.resumeMusic();
+      if (sound != null) {
+        sound.resumeMusic();
+      }
     }
   }
 
@@ -144,12 +152,15 @@ public class GameSession {
         Vector2 gooseCenter = gooseBox.getCenter(new Vector2());
 
         if (gooseCenter.dst(target) < GameConfig.GOOSE_ATTACK_RANGE) {
-          float remainingStamina = player.reduceStamina(GameConfig.GOOSE_ATTACK_POWER);
-          if (remainingStamina == 0) {
-            endGame(EndCondition.STAMINA);
-            return;
+          if (player.getShield() == 0) {
+            float remainingStamina = player.reduceStamina(GameConfig.GOOSE_ATTACK_POWER);
+            if (remainingStamina == 0) {
+              endGame(EndCondition.STAMINA);
+              return;
+            }
+          } else {
+            player.reduceShield(GameConfig.GOOSE_ATTACK_POWER);
           }
-
           goose.startCooldown();
         }
       }
@@ -229,7 +240,14 @@ public class GameSession {
           }
           break;
         case LANYARD:
-          //Active effect TBD.
+          if (player.getShield() == 0) {
+            player.addShield();
+            setHudMessage("Protective lanyard equipped!\nGain a second health bar that can't be restored using items!", 5);
+            itemsUsed++;
+          } else {
+            inventory.addItem(Items.LANYARD, 1);
+            setHudMessage("You can only add wear one lanyard at a time!", 5);
+          }
           break;
       }
     }
@@ -237,7 +255,9 @@ public class GameSession {
 
   private void endGame(EndCondition endCondition) {
     this.endCondition = endCondition;
-    sound.pauseMusic();
+    if (sound != null) {
+      sound.pauseMusic();
+    }
     state = RunState.ENDED;
   }
   

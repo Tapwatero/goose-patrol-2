@@ -31,6 +31,7 @@ public class Player {
   private float boostSecondsLeft = 0;
 
   private float stamina = GameConfig.PLAYER_STAMINA;
+  private float shield = 0;
 
   /**
    * Makes the student, standing still and facing down.
@@ -77,6 +78,16 @@ public class Player {
   public float reduceStamina(float amount) {
     stamina = Math.max(0, stamina - amount);
     return stamina;
+  }
+
+  public float reduceShield(float amount) {
+    shield = Math.max(0, shield - amount);
+    return shield;
+  }
+
+  public float addShield() {
+    shield = GameConfig.PLAYER_STAMINA;
+    return shield;
   }
 
   /**
@@ -131,5 +142,9 @@ public class Player {
 
   public float getStamina() {
     return stamina;
+  }
+
+  public float getShield() {
+    return shield;
   }
 }
