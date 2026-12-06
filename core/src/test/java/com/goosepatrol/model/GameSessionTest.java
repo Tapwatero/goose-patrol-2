@@ -21,7 +21,7 @@ class GameSessionTest {
   @BeforeEach
   void newRun() {
     CampusMap openGround = new CampusMap(1000, 1000, List.of(), START);
-    session = new GameSession(new GameClock(300), openGround, new Player(START));
+    session = new GameSession(new GameClock(300), openGround, new Player(START), new SoundSystem());
   }
 
   private void play(int seconds) {

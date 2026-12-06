@@ -14,6 +14,7 @@ public class GameSession {
   private final GameClock clock;
   private final CampusMap map;
   private final Player player;
+  private final SoundSystem sound;
 
   private final Inventory inventory = new Inventory(3, 3);
 
@@ -47,16 +48,18 @@ public class GameSession {
   private double announcementTime;
 
   /** Makes a run with no geese that waits for the start key, for tests. */
-  public GameSession(GameClock clock, CampusMap map, Player player) {
-    this(clock, map, player, null);
+  public GameSession(GameClock clock, CampusMap map, Player player, SoundSystem sound) {
+    this(clock, map, player, null, sound);
   }
 
   /** Makes a run that waits for the start key. The game builds runs with GameSetup#newSession(CampusMap). */
-  public GameSession(GameClock clock, CampusMap map, Player player, GooseSpawner spawner) {
+  public GameSession(GameClock clock, CampusMap map, Player player, GooseSpawner spawner, SoundSystem sound) {
     this.clock = clock;
     this.map = map;
     this.player = player;
     this.spawner = spawner;
+    this.sound = sound;
+    sound.create();
     this.itemPickups = ItemPickup.fromMap(map);
   }
 
@@ -65,6 +68,7 @@ public class GameSession {
    */
   public void start() {
     if (state == RunState.READY) {
+      sound.playMusic(sound.music_default, GameConfig.MUSIC_VOLUME);
       state = RunState.PLAYING;
     }
   }
@@ -75,8 +79,10 @@ public class GameSession {
   public void togglePause() {
     if (state == RunState.PLAYING) {
       state = RunState.PAUSED;
+      sound.pauseMusic();
     } else if (state == RunState.PAUSED) {
       state = RunState.PLAYING;
+      sound.resumeMusic();
     }
   }
 
@@ -231,6 +237,7 @@ public class GameSession {
 
   private void endGame(EndCondition endCondition) {
     this.endCondition = endCondition;
+    sound.pauseMusic();
     state = RunState.ENDED;
   }
   

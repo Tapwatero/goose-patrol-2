@@ -16,6 +16,6 @@ public final class GameSetup {
    */
   public static GameSession newSession(CampusMap map) {
     return new GameSession(new GameClock(GameConfig.RUN_SECONDS), map, new Player(map.getStudentStart()),
-        new GooseSpawner(new Random()));
+        new GooseSpawner(new Random()), new SoundSystem());
   }
 }
