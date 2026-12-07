@@ -51,6 +51,7 @@ public class GameScreen extends ScreenAdapter {
     this.playerView.updateCameraPosition(camera);
   }
 
+  // test
 
   @Override
   public void render(float delta) {
