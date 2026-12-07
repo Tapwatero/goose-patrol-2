@@ -6,35 +6,37 @@
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-gradle
 
 name: Java CI with Gradle
-
 on:
   push:
-    branches: [ "main" ]
-    
+    branches: [master]
+
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
-  build:
+  release-please:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
+      - id: rp
+        uses: googleapis/release-please-action@v4
 
-    - name: Build with Gradle
-      run: ./gradlew check lwjgl3:dist 
-
-    - name: Upload LibGdx Jar as an Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: desktop-jar
-        path: lwjgl3/build/libs/*.jar
-
-    - name: Publish as a release
-      uses: softprops/action-gh-release@v2
-      with:
-        files: lwjgl3/build/libs/*.jar
+  build-and-publish:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew check lwjgl3:dist 
+      - name: Attach jar to the GitHub Release
+        run: gh release upload ${{ needs.release-please.outputs.tag_name }} lwjgl3/build/libs/*.jar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
