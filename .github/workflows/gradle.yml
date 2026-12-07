@@ -62,4 +62,16 @@ jobs:
         distribution: 'temurin'
 
     - name: Build with Gradle
-      run: ./gradlew -b ci.gradle package
+      run: ./gradlew check lwjgl3:dist 
+
+    - name: Upload LibGdx Jar as an Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: desktop-jar
+        path: lwjgl3/build/libs/*.jar
+
+    - name: Publish as a release
+      if: startsWith(github.ref, 'ref/tags/v')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: lwjgl3/build/libs/*.jar
