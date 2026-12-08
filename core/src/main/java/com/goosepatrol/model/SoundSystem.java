@@ -3,8 +3,7 @@ package com.goosepatrol.model;
 import java.util.ArrayList;
 
 import com.badlogic.gdx.Gdx;
-/*import java.util.Arrays;
-import com.badlogic.gdx.Gdx;*/
+/*import java.util.Arrays;*/
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 
@@ -14,6 +13,7 @@ public class SoundSystem {
     //currentlyPlaying will have a copy of whatever the most recently passed track to playMusic() was, allowing pausing and resuming.
     public Music currentlyPlaying;
 
+    //Initialises all sounds before they can be called. Any sounds added must be included here and defined as a variable above.
     public void create() {
         music_default = Gdx.audio.newMusic(Gdx.files.internal("sound/music/default.ogg"));
 	}
@@ -28,11 +28,12 @@ public class SoundSystem {
         sound.play(volume);
     }
 
-    public void playMusic(Music music, float volume) {
+    //Volume will automatically be set to the default in GameConfig. As all music is standardised volume wise, per track tweaking is not needed.
+    public void playMusic(Music music) {
         music.play();
         currentlyPlaying = music;
         music.setLooping(true);
-        music.setVolume(volume);
+        music.setVolume(GameConfig.MUSIC_VOLUME);
     }
 
     public void pauseMusic() {
@@ -45,6 +46,7 @@ public class SoundSystem {
 
 	public void dispose() {
         music_default.dispose();
+        //currentlyPlaying must be disposed of separately, even though it is a copy.
         currentlyPlaying.dispose();
 	}
 }

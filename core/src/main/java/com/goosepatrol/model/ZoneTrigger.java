@@ -3,7 +3,7 @@ package com.goosepatrol.model;
 import com.badlogic.gdx.math.Rectangle;
 
 /**
- * ZoneTrigger is the One area  that will trigger an event and where the event will spawn
+ * ZoneTrigger is the area that will trigger an event/item and where the event/item will spawn
  */
 public class ZoneTrigger {
   private final Rectangle area;

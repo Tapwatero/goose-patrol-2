@@ -108,6 +108,7 @@ public final class GameConfig {
   /** Scale for the map rendering. */
   public static final float MAP_SCALE = 8f;
 
+  /** Controls what volume the background music plays at. */
   public static final float MUSIC_VOLUME = 0.25f;
 
   private GameConfig() {

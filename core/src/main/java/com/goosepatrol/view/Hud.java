@@ -119,6 +119,7 @@ public class Hud {
     inventoryTexture.dispose();
     coffeeItemTexture.dispose();
     breadItemTexture.dispose();
+    lanyardItemTexture.dispose();
     shapeRenderer.dispose();
   }
 

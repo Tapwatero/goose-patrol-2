@@ -30,6 +30,7 @@ public class GameSession {
   private final List<Bread> bread = new ArrayList<>();
   private final List<Egg> eggs = new ArrayList<>();
   private final List<ItemPickup> itemPickups;
+  private final List<EventHandler> eventHandler;
 
   // Every run opens waiting for the start key (FR_PAUSE).
   private RunState state = RunState.READY;
@@ -63,6 +64,7 @@ public class GameSession {
       sound.create();
     }
     this.itemPickups = ItemPickup.fromMap(map);
+    this.eventHandler = EventHandler.fromMap(map);
   }
 
   /**
@@ -71,7 +73,7 @@ public class GameSession {
   public void start() {
     if (state == RunState.READY) {
       if (sound != null) {
-        sound.playMusic(sound.music_default, GameConfig.MUSIC_VOLUME);
+        sound.playMusic(sound.music_default);
       }
       state = RunState.PLAYING;
     }
@@ -114,21 +116,31 @@ public class GameSession {
       return;
     }
     player.update(moveX, moveY, frame, map);
+    updateItemPickups();
     updateHiddenEvents();
     updateGeese(frame);
     updateGooseMan(frame);
     updateBread(frame);
   }
 
-  // Gives the item and story of a hidden event the student has just walked into and counts it (FR_EVENT_HIDDEN,
-  // FR_EVENT_EFFECT, FR_EVENT_COUNT).
+  // Gives the item the player walks into with a story.
+  private void updateItemPickups() {
+    Rectangle student = player.getBounds();
+    for (ItemPickup item : itemPickups) {
+      if (item.check(student)) {
+        inventory.addItem(item.getReward(), 1);
+        setHudMessage(item.getStory(), 5);
+      }
+    }
+  }
+
+  // Triggers the hidden event the player walks into and displays its story.
   private void updateHiddenEvents() {
     Rectangle student = player.getBounds();
-    for (ItemPickup event : itemPickups) {
+    for (EventHandler event : eventHandler) {
       if (event.check(student)) {
-        inventory.addItem(event.getReward(), 1);
-        setHudMessage(event.getStory(), 5);
-        eventsTriggered++;
+          setHudMessage(event.getStory(), 5);
+          eventsTriggered++;
       }
     }
   }
@@ -172,7 +184,6 @@ public class GameSession {
     if (gooseMan == null) {
       if (spawner != null && geeseFed >= GameConfig.GOOSE_MAN_AFTER_GEESE) {
         gooseMan = spawner.bringGooseMan(player.getBounds(), map, geese);
-        eventsTriggered++;
         setHudMessage("Goose Man has spawned!\nFeed him and you'll be able to escape!", 5);
       }
       return;
@@ -317,6 +328,10 @@ public class GameSession {
 
   public List<ItemPickup> getItemPickups(){
     return Collections.unmodifiableList(itemPickups);
+  }
+
+  public List<EventHandler> getEvents(){
+    return Collections.unmodifiableList(eventHandler);
   }
 
   public GooseMan getGooseMan(){

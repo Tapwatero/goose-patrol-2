@@ -39,6 +39,9 @@ public final class CampusMapLoader {
   /** The name of the student's starting point in the spawns layer. */
   public static final String STUDENT_SPAWN = "student";
 
+  /** The Tiled object layer whose named rectangles are the item zones. */
+  public static final String ITEMS_LAYER = "Items";
+
   /** The Tiled object layer whose named rectangles are the hidden event zones. */
   public static final String EVENTS_LAYER = "Events";
 
@@ -65,8 +68,22 @@ public final class CampusMapLoader {
           + "\" layer");
     }
     
-    return new CampusMap(width, height, solids, deepWater, shallowWater, eventZones(tiledMap),
+    return new CampusMap(width, height, solids, deepWater, shallowWater, itemZones(tiledMap), eventZones(tiledMap),
         ((PointMapObject) student).getPoint());
+  }
+
+  // The named rectangles on the items layer. Unnamed ones are left out, as nothing could ask for them.
+  private static Map<String, Rectangle> itemZones(TiledMap tiledMap) {
+    Map<String, Rectangle> zones = new HashMap<>();
+    MapLayer items = tiledMap.getLayers().get(ITEMS_LAYER);
+    if (items != null) {
+      for (RectangleMapObject shape : items.getObjects().getByType(RectangleMapObject.class)) {
+        if (shape.getName() != null) {
+          zones.put(shape.getName(), new Rectangle(shape.getRectangle()));
+        }
+      }
+    }
+    return zones;
   }
 
   // The named rectangles on the events layer. Unnamed ones are left out, as nothing could ask for them.
