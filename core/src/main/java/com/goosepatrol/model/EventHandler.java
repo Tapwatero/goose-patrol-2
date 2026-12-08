@@ -9,10 +9,12 @@ public class EventHandler {
 
   private final ZoneTrigger trigger;
   private final String story;
+  private final Events eventCode;
 
-  public EventHandler(ZoneTrigger trigger, String story) {
+  public EventHandler(ZoneTrigger trigger, String story, Events eventCode) {
     this.trigger = trigger;
     this.story = story;
+    this.eventCode = eventCode;
   }
 
   /** Makes the run's events from the zones the map names. */
@@ -21,11 +23,11 @@ public class EventHandler {
     return events;
   }
 
-  private static void addIfOnMap(List<EventHandler> events, Rectangle zone,  String story) {
+  private static void addIfOnMap(List<EventHandler> events, Rectangle zone,  String story, Events eventCode) {
     if (zone != null) {
       ZoneTrigger trigger = new ZoneTrigger(zone.x, zone.y, zone.width, zone.height,
           zone.x + zone.width / 2, zone.y + zone.height / 2);
-      events.add(new EventHandler(trigger, story));
+      events.add(new EventHandler(trigger, story, eventCode));
     }
   }
 
@@ -36,6 +38,10 @@ public class EventHandler {
 
   public String getStory() {
     return story;
+  }
+
+  public Events getEventCode() {
+    return eventCode;
   }
 
   public ZoneTrigger getTrigger(){

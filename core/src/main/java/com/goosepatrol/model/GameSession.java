@@ -139,6 +139,10 @@ public class GameSession {
     Rectangle student = player.getBounds();
     for (EventHandler event : eventHandler) {
       if (event.check(student)) {
+          switch (event.getEventCode()) {
+            case TEMP: //TODO: Delete this once proper events are implemented
+              break; //TODO: Delete this once proper events are implemented
+          }
           setHudMessage(event.getStory(), 5);
           eventsTriggered++;
       }
