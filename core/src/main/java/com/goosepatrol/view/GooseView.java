@@ -38,6 +38,7 @@ public class GooseView {
   private final Texture whiteIdleSheet = new Texture("geese/White Goose Idle.png");
   private final Texture breadPicture = new Texture("items/Bread.png");
   private final Texture eggPicture = new Texture("items/Egg.png");
+  private final Texture spinachPicture = new Texture("items/Spinach.png");
 
   private final Animation<TextureRegion> walk = loop(walkSheet);
   private final Animation<TextureRegion> idle = loop(idleSheet);
@@ -78,6 +79,10 @@ public class GooseView {
     for (Bread piece : session.getBread()) {
       Vector2 middle = piece.getMiddle();
       drawCentred(batch, breadPicture, middle.x, middle.y);
+    }
+    if (session.getSpinach() != null) {
+      Vector2 middle = session.getSpinach().getMiddle();
+      drawCentred(batch, spinachPicture, middle.x, middle.y);
     }
     batch.end();
 
@@ -120,7 +125,13 @@ public class GooseView {
     float scale = GameConfig.MAP_SCALE;
     float x = box.x * scale;
     float y = (box.y + FRAME_SIZE) * scale;
-    float filled = (float) goose.getFullness() / GameConfig.GOOSE_FULLNESS;
+    float filled;
+    if (goose.isSpinach() == true) {
+      filled = (float) goose.getFullness() / (GameConfig.GOOSE_FULLNESS*GameConfig.SPINACH_HEALTH_MODIFIER);
+
+    } else {
+      filled = (float) goose.getFullness() / GameConfig.GOOSE_FULLNESS;
+    }
     shapeRenderer.setColor(0.15f, 0.15f, 0.15f, 1f);
     shapeRenderer.rect(x, y, box.width * scale, BAR_HEIGHT * scale);
     shapeRenderer.setColor(1f, 0.8f, 0.2f, 1f);

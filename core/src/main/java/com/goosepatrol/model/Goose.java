@@ -31,6 +31,13 @@ public class Goose implements Feedable {
 
   private float cooldownSeconds;
 
+  /** Modifiers added when spinach is used on a goose. Set to 1 by default. */
+  private int spinachHealthModifier = 1;
+  private float spinachSpeedModifier = 1f;
+
+  /** Indicates if the goose has been fed spinach. */
+  private boolean isSpinach = false;
+
   /** The goose's collision box, in map pixels, which moves and stops at walls. */
   private final MovingBox body;
 
@@ -73,7 +80,7 @@ public class Goose implements Feedable {
     direction.nor();
     facing = facingFor(direction, facing);
     // Never step past the target, as on a slow frame a full step would jump over it.
-    velocity.set(direction).scl(Math.min(GameConfig.GOOSE_VELOCITY, distance / delta));
+    velocity.set(direction).scl(Math.min(GameConfig.GOOSE_VELOCITY*spinachSpeedModifier, distance / delta));
 
     // Each axis separately, so a goose blocked across can still slide up or down.
     if (body.moveX(velocity.x * delta, map, b -> blockingBox(b, map, flock))) {
@@ -157,14 +164,21 @@ public class Goose implements Feedable {
     return true;
   }
 
+  /** Superpowers the geese, increasing their health and speed but in return rewards much more points on defeat. */
+  public void feedSpinach() {
+    spinachHealthModifier = GameConfig.SPINACH_HEALTH_MODIFIER;
+    spinachSpeedModifier = GameConfig.SPINACH_SPEED_MODIFIER;
+    isSpinach = true;
+  }
+
   public void feedMax() {
-    fullness = GameConfig.GOOSE_FULLNESS;
+    fullness = (GameConfig.GOOSE_FULLNESS*spinachHealthModifier);
     state = State.FLYING_AWAY;
   }
 
   /** Whether the goose has eaten all the bread it can (FR_FULLNESS). */
   public boolean isFull() {
-    return fullness >= GameConfig.GOOSE_FULLNESS;
+    return fullness >= (GameConfig.GOOSE_FULLNESS*spinachHealthModifier);
   }
 
   /** If the goose is still on the ground, so it can eat (FR_FULLNESS). */
@@ -175,7 +189,7 @@ public class Goose implements Feedable {
 
   @Override
   public int getMaxFullness() {
-    return GameConfig.GOOSE_FULLNESS;
+    return (GameConfig.GOOSE_FULLNESS*spinachHealthModifier);
   }
 
   public int getFullness() {
@@ -204,5 +218,9 @@ public class Goose implements Feedable {
 
   public GooseKind getKind() {
     return kind;
+  }
+
+  public boolean isSpinach() {
+    return isSpinach;
   }
 }

@@ -5,4 +5,5 @@ public enum Items {
   COFFEE,
   BREAD,
   LANYARD,
+  SPINACH,
 }

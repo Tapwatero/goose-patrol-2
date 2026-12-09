@@ -33,6 +33,7 @@ public class Hud {
   private final Texture coffeeItemTexture = new Texture("items/Coffee.png");
   private final Texture breadItemTexture = new Texture("items/Bread.png");
   private final Texture lanyardItemTexture = new Texture("items/Lanyard.png");
+  private final Texture spinachItemTexture = new Texture("items/Spinach.png");
   private final int itemSize = 16 * INVENTORY_SCALE;
   private final int itemGap = itemSize + INVENTORY_SCALE;
 
@@ -90,8 +91,13 @@ public class Hud {
       }
 
       if (session.getInventory().getItemCount(Items.LANYARD) > 0) {
-        batch.draw(lanyardItemTexture, inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
-          font.draw(batch, "3 (x" + session.getInventory().getItemCount(Items.LANYARD) + ")", inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY - INVENTORY_SCALE);
+        batch.draw(lanyardItemTexture, inventoryX + INVENTORY_SCALE + 9*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
+          font.draw(batch, "0 (x" + session.getInventory().getItemCount(Items.LANYARD) + ")", inventoryX + INVENTORY_SCALE + 9*itemGap, inventoryY - INVENTORY_SCALE);
+      }
+
+      if (session.getInventory().getItemCount(Items.SPINACH) > 0) {
+        batch.draw(spinachItemTexture, inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
+          font.draw(batch, "3 (x" + session.getInventory().getItemCount(Items.SPINACH) + ")", inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY - INVENTORY_SCALE);
       }
     }
   }
@@ -120,6 +126,7 @@ public class Hud {
     coffeeItemTexture.dispose();
     breadItemTexture.dispose();
     lanyardItemTexture.dispose();
+    spinachItemTexture.dispose();
     shapeRenderer.dispose();
   }
 

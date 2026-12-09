@@ -12,6 +12,9 @@ public interface Feedable {
   /** Feeds it one piece, and returns true if that filled it (FR_FULLNESS). */
   boolean feed();
 
+  /** Feeds it spinach, superpowering it without adding to fullness. */
+  void feedSpinach();
+
   int getFullness();
 
   int getMaxFullness();

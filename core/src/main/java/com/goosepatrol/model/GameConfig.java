@@ -111,6 +111,12 @@ public final class GameConfig {
   /** Controls what volume the background music plays at. */
   public static final float MUSIC_VOLUME = 0.25f;
 
+  /** Controls the multiplier for health when spinach is used on a feedable. Int only to prevent decimal health values.*/
+  public static final int SPINACH_HEALTH_MODIFIER = 2;
+
+  /** Controls the multiplier for speed when spinach is used on a feedable */
+  public static final float SPINACH_SPEED_MODIFIER = 1.5f;
+
   private GameConfig() {
   }
 }

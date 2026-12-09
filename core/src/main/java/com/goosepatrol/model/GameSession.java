@@ -16,7 +16,7 @@ public class GameSession {
   private final Player player;
   private final SoundSystem sound;
 
-  private final Inventory inventory = new Inventory(3, 3);
+  private final Inventory inventory = new Inventory(3, 3, 1);
 
   /** Null until enough geese have been fed (FR_BOSS). */
   private GooseMan gooseMan;
@@ -26,11 +26,13 @@ public class GameSession {
   private final GooseSpawner spawner;
 
   private final BreadDispenser dispenser = new BreadDispenser();
+  private final SpinachDispenser spinachdispenser = new SpinachDispenser();
   private final List<Goose> geese = new ArrayList<>();
   private final List<Bread> bread = new ArrayList<>();
   private final List<Egg> eggs = new ArrayList<>();
   private final List<ItemPickup> itemPickups;
   private final List<EventHandler> eventHandler;
+  private Spinach spinach = null;
 
   // Every run opens waiting for the start key (FR_PAUSE).
   private RunState state = RunState.READY;
@@ -121,6 +123,7 @@ public class GameSession {
     updateGeese(frame);
     updateGooseMan(frame);
     updateBread(frame);
+    updateSpinach(frame);
   }
 
   // Gives the item the player walks into with a story.
@@ -139,10 +142,7 @@ public class GameSession {
     Rectangle student = player.getBounds();
     for (EventHandler event : eventHandler) {
       if (event.check(student)) {
-          switch (event.getEventCode()) {
-            case TEMP: //TODO: Delete this once proper events are implemented
-              break; //TODO: Delete this once proper events are implemented
-          }
+          triggerEvent(event.getEventCode());
           setHudMessage(event.getStory(), 5);
           eventsTriggered++;
       }
@@ -220,6 +220,20 @@ public class GameSession {
     bread.removeIf(Bread::isGone);
   }
 
+  // Moves the spinach.
+  private void updateSpinach(float frame) {
+    if (spinach != null) {
+      if (spinach.isGone()) {
+        spinach = null;
+        return;
+      }
+      Feedable target = spinach.getTarget();
+      if (spinach.update(frame)) {
+        target.feedSpinach();
+      }
+    }
+  }
+
   /**
    * Sets the direction the player is asking the student to move in (FR_MOVE). The input handler calls this every
    * frame. 
@@ -264,7 +278,24 @@ public class GameSession {
             setHudMessage("You can only add wear one lanyard at a time!", 5);
           }
           break;
+        case SPINACH:
+          spinach = spinachdispenser.update(player.getBounds(), geese, gooseMan, bread);
+          if (spinach == null) {
+            inventory.addItem(Items.SPINACH, 1);
+            setHudMessage("There are no geese nearby!", 5);
+          } else {
+            setHudMessage("Superpowers whatever goose it hits, but rewards much more points on defeat!", 5);
+            itemsUsed++;
+          }
+          break;
       }
+    }
+  }
+
+  public void triggerEvent(Events event) {
+    switch (event) {
+      case TEMP: //TODO: Delete this once proper events are implemented
+        break; //TODO: Delete this once proper events are implemented
     }
   }
 
@@ -326,6 +357,10 @@ public class GameSession {
     return Collections.unmodifiableList(bread);
   }
 
+  public Spinach getSpinach() {
+    return spinach;
+  }
+
   public List<Egg> getEggs() {
     return Collections.unmodifiableList(eggs);
   }
@@ -360,6 +395,10 @@ public class GameSession {
 
   public BreadDispenser getDispenser() {
     return dispenser;
+  }
+
+  public SpinachDispenser getSpinachDispenser() {
+    return spinachdispenser;
   }
 
   public EndCondition getEndCondition() {

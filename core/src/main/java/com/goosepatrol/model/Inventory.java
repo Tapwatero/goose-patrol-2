@@ -4,15 +4,18 @@ public class Inventory {
     private int coffeeCount;
     private int breadCount;
     private int lanyardCount; //single item so only 0 or 1
+    private int spinachCount;
 
     public Inventory() {
         this.coffeeCount = 0;
         this.breadCount = 0;
+        this.spinachCount = 0;
     }
 
-    public Inventory(int coffeeCount, int breadCount) {
+    public Inventory(int coffeeCount, int breadCount, int spinachCount) {
         this.coffeeCount = coffeeCount;
         this.breadCount = breadCount;
+        this.spinachCount = spinachCount;
     }
 
     public void addItem(Items item, int count) {
@@ -26,6 +29,8 @@ public class Inventory {
             case LANYARD:
                 lanyardCount+=1;
                 break;
+            case SPINACH:
+                spinachCount += count;
         }
     }
 
@@ -49,6 +54,12 @@ public class Inventory {
                     return true;
                 }
                 break;
+            case SPINACH:
+                if (spinachCount > 0) {
+                    spinachCount--;
+                    return true;
+                }
+                break;
         }
         return false;
     }
@@ -61,6 +72,8 @@ public class Inventory {
                 return breadCount;
             case LANYARD:
                 return lanyardCount;
+            case SPINACH:
+                return spinachCount;
             default:
                 return 0;
         }

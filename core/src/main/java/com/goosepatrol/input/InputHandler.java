@@ -46,7 +46,8 @@ public class InputHandler extends InputAdapter {
 
   public static final int COFFEE_KEY = Input.Keys.NUM_1;
   public static final int BREAD_KEY = Input.Keys.NUM_2;
-  public static final int LANYARD_KEY = Input.Keys.NUM_3;
+  public static final int LANYARD_KEY = Input.Keys.NUM_0;
+  public static final int SPINACH_KEY = Input.Keys.NUM_3;
   private final GameSession session;
   private final IntPredicate isHeld;
 
@@ -83,6 +84,9 @@ public class InputHandler extends InputAdapter {
         return true;
       } else if (keycode == LANYARD_KEY) {
         session.useItem(Items.LANYARD);
+        return true;
+      } else if (keycode == SPINACH_KEY) {
+        session.useItem(Items.SPINACH);
         return true;
       }
 
