@@ -19,5 +19,7 @@ public interface Feedable {
 
   int getMaxFullness();
 
+  GooseKind getKind();
+
   Rectangle getBounds();
 }

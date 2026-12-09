@@ -125,6 +125,7 @@ public class GooseManView {
     walkSheet.dispose();
     idleSheet.dispose();
     breadPicture.dispose();
+    spinachPicture.dispose();
     shapeRenderer.dispose();
   }
 }

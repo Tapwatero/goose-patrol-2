@@ -213,8 +213,12 @@ public class GameSession {
       if (piece.update(frame) && target.feed() && target != gooseMan) {
         geeseFed++;
         Rectangle box = target.getBounds();
+        boolean isWhite = false;
+        if (target.getKind() == GooseKind.WHITE) {
+          isWhite = true;
+        }
 
-        eggs.add(new Egg(box.x + box.width / 2, box.y + box.height / 2));
+        eggs.add(new Egg(box.x + box.width / 2, box.y + box.height / 2, isWhite));
       }
     }
     bread.removeIf(Bread::isGone);

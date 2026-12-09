@@ -175,4 +175,8 @@ public class GooseMan implements Feedable{
     return isSpinach;
   }
 
+  public GooseKind getKind() {
+    return null;
+  }
+
 }

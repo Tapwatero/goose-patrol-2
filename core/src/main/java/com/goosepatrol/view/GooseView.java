@@ -38,6 +38,7 @@ public class GooseView {
   private final Texture whiteIdleSheet = new Texture("geese/White Goose Idle.png");
   private final Texture breadPicture = new Texture("items/Bread.png");
   private final Texture eggPicture = new Texture("items/Egg.png");
+  private final Texture eggPictureWhite = new Texture("items/White Egg.png");
   private final Texture spinachPicture = new Texture("items/Spinach.png");
 
   private final Animation<TextureRegion> walk = loop(walkSheet);
@@ -62,7 +63,12 @@ public class GooseView {
     batch.setProjectionMatrix(cam.combined);
     batch.begin();
     for (Egg egg : session.getEggs()) {
-      drawCentred(batch, eggPicture, egg.x(), egg.y());
+      if (egg.isWhite()) {
+        drawCentred(batch, eggPictureWhite, egg.x(), egg.y());
+
+      } else {
+        drawCentred(batch, eggPicture, egg.x(), egg.y());
+      }
     }
     batch.end();
   }
@@ -153,7 +159,9 @@ public class GooseView {
     whiteWalkSheet.dispose();
     whiteIdleSheet.dispose();
     breadPicture.dispose();
+    spinachPicture.dispose();
     eggPicture.dispose();
+    eggPictureWhite.dispose();
     shapeRenderer.dispose();
   }
 }
