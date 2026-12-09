@@ -47,7 +47,9 @@ public class GooseSpawner {
         arrivals.add(new Goose(place, kind, sound));
       }
     }
-    sound.playSound(sound.gooseHonk1, 0.75f);
+    if (sound != null) {
+      sound.playSound(sound.gooseHonk1, 0.75f);
+    }
     return arrivals;
   }
 

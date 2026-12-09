@@ -164,7 +164,9 @@ public class Goose implements Feedable {
       return false;
     }
     state = State.FLYING_AWAY;
-    sound.playSound(sound.gooseFlap1, 1f);
+    if (sound != null) {
+      sound.playSound(sound.gooseFlap1, 1f);
+    }
     return true;
   }
 

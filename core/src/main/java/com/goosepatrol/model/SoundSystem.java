@@ -7,6 +7,7 @@ import java.util.Arrays;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 
+//ALWAYS check is sound system is null before calling music/sound effects. Tests will fail otherwise.
 public class SoundSystem {
     public Music music_default;
 
