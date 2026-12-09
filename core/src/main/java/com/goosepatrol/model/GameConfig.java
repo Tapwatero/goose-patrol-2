@@ -111,6 +111,9 @@ public final class GameConfig {
   /** Controls what volume the background music plays at. */
   public static final float MUSIC_VOLUME = 0.25f;
 
+  /** Controls a multiplier for sound effect volume. Volume must still be specified in calls for relative volume control. */
+  public static final float SOUND_MODIFIER = 0.5f;
+
   /** Controls the multiplier for health when spinach is used on a feedable. Int only to prevent decimal health values.*/
   public static final int SPINACH_HEALTH_MODIFIER = 2;
 

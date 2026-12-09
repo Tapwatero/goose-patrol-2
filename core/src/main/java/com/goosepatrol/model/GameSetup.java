@@ -15,7 +15,10 @@ public final class GameSetup {
    * Builds a new run on a map, waiting for the start key (FR_PAUSE).
    */
   public static GameSession newSession(CampusMap map) {
+    //As the sound system needs to be accessed from multiple places, it is created here and passed around.
+    SoundSystem sound = new SoundSystem();
+    sound.create();
     return new GameSession(new GameClock(GameConfig.RUN_SECONDS), map, new Player(map.getStudentStart()),
-        new GooseSpawner(new Random()), new SoundSystem());
+        new GooseSpawner(new Random(), sound), sound);
   }
 }

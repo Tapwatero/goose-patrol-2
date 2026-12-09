@@ -14,7 +14,7 @@ public class GameSession {
   private final GameClock clock;
   private final CampusMap map;
   private final Player player;
-  private final SoundSystem sound;
+  public final SoundSystem sound;
 
   private final Inventory inventory = new Inventory(3, 3, 1);
 
@@ -62,9 +62,6 @@ public class GameSession {
     this.player = player;
     this.spawner = spawner;
     this.sound = sound;
-    if (sound != null) {
-      sound.create();
-    }
     this.itemPickups = ItemPickup.fromMap(map);
     this.eventHandler = EventHandler.fromMap(map);
   }
