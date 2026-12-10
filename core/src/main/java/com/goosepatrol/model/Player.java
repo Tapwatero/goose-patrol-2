@@ -89,7 +89,7 @@ public class Player {
     shield = GameConfig.PLAYER_STAMINA;
     return shield;
   }
-
+  
   /**
    * Works out which way the student faces. With no keys held, the student keeps facing the same way. 
    */

@@ -4,17 +4,25 @@ public class Inventory {
     private int coffeeCount;
     private int breadCount;
     private int lanyardCount; //single item so only 0 or 1
+    private int signCount;
+    private int safetyappCount; //unneeded?
     private int spinachCount;
 
     public Inventory() {
         this.coffeeCount = 0;
         this.breadCount = 0;
+        this.lanyardCount = 0;
+        this.signCount= 0;
+        this.safetyappCount = 0;
         this.spinachCount = 0;
     }
 
-    public Inventory(int coffeeCount, int breadCount, int spinachCount) {
+    public Inventory(int coffeeCount, int breadCount, int safetyappCount, int spinachCount) {
         this.coffeeCount = coffeeCount;
         this.breadCount = breadCount;
+         this.lanyardCount = 0;
+        this.signCount= 0;
+        this.safetyappCount = safetyappCount;
         this.spinachCount = spinachCount;
     }
 
@@ -28,6 +36,12 @@ public class Inventory {
                 break;
             case LANYARD:
                 lanyardCount+=1;
+                break;
+            case WETFLOORSIGN:
+                signCount+=1;
+                break;
+            case SAFETYAPP:
+                //inf uses, just on a recharge
                 break;
             case SPINACH:
                 spinachCount += count;
@@ -54,6 +68,15 @@ public class Inventory {
                     return true;
                 }
                 break;
+            case WETFLOORSIGN:
+                if (signCount > 0){
+                    signCount--;
+                    return true;
+                }
+                break;
+            case SAFETYAPP:
+                //recharge handled in effect
+                return true;
             case SPINACH:
                 if (spinachCount > 0) {
                     spinachCount--;
@@ -72,6 +95,10 @@ public class Inventory {
                 return breadCount;
             case LANYARD:
                 return lanyardCount;
+            case WETFLOORSIGN:
+                return signCount;
+            case SAFETYAPP:
+                return safetyappCount;
             case SPINACH:
                 return spinachCount;
             default:

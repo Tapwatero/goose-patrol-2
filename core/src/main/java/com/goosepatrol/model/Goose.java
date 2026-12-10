@@ -1,5 +1,6 @@
 package com.goosepatrol.model;
 
+import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import java.util.List;
@@ -56,7 +57,7 @@ public class Goose implements Feedable {
   }
 
   /** Moves the goose one frame. It walks to the target, or flies away from it once full (FR_GOOSE_MOVE). */
-  public void update(Vector2 target, List<Goose> flock, float delta, CampusMap map) {
+  public void update(Vector2 target, List<Goose> flock, float delta, CampusMap map, List<WetFloorSign> signs) {
     if (state == State.FLYING_AWAY) {
       flyAwayFrom(target, delta);
       return;
@@ -83,7 +84,18 @@ public class Goose implements Feedable {
     direction.nor();
     facing = facingFor(direction, facing);
     // Never step past the target, as on a slow frame a full step would jump over it.
-    velocity.set(direction).scl(Math.min(GameConfig.GOOSE_VELOCITY*spinachSpeedModifier, distance / delta));
+    float goose_velocity=GameConfig.GOOSE_VELOCITY;
+    goose_velocity=goose_velocity*spinachSpeedModifier;
+    for (int i = 0; i < signs.size(); i++) {
+      Circle signCircle=new Circle(signs.get(i).getPosition(),GameConfig.WETFLOOR_RADIUS);
+      Vector2 goose_position=new Vector2();
+      body.getBounds().getCenter(goose_position);
+      if (signCircle.contains(goose_position)){
+        goose_velocity=goose_velocity*GameConfig.WETFLOOR_SLOWMULTIPLIER;
+        break;
+    }
+    }
+    velocity.set(direction).scl(Math.min(goose_velocity, distance / delta));
 
     // Each axis separately, so a goose blocked across can still slide up or down.
     if (body.moveX(velocity.x * delta, map, b -> blockingBox(b, map, flock))) {

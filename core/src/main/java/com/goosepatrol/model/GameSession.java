@@ -16,7 +16,7 @@ public class GameSession {
   private final Player player;
   public final SoundSystem sound;
 
-  private final Inventory inventory = new Inventory(3, 3, 1);
+  private final Inventory inventory = new Inventory(3, 3, 1, 1);
 
   /** Null until enough geese have been fed (FR_BOSS). */
   private GooseMan gooseMan;
@@ -31,6 +31,8 @@ public class GameSession {
   private final List<Bread> bread = new ArrayList<>();
   private final List<Egg> eggs = new ArrayList<>();
   private final List<ItemPickup> itemPickups;
+  private final List<WetFloorSign> wetFloorSigns = new ArrayList<>();
+  private final SafetyApp safetyApp= new SafetyApp();
   private final List<EventHandler> eventHandler;
   private Spinach spinach = null;
 
@@ -120,6 +122,7 @@ public class GameSession {
     updateGeese(frame);
     updateGooseMan(frame);
     updateBread(frame);
+    updateWetFloorSigns(delta);
     updateSpinach(frame);
   }
 
@@ -157,7 +160,7 @@ public class GameSession {
       if (gooseManDefeated)
         goose.feedMax();
 
-      goose.update(target, geese, frame, map);
+      goose.update(target, geese, frame, map,wetFloorSigns);
 
       // Attack the player if the goose is in range
       if (goose.getState() == Goose.State.CHASING) {
@@ -221,6 +224,15 @@ public class GameSession {
     bread.removeIf(Bread::isGone);
   }
 
+  private void updateWetFloorSigns(float delta){
+    for (int i = 0; i < wetFloorSigns.size(); i++) {   
+      wetFloorSigns.get(i).update(delta);
+      if (!wetFloorSigns.get(i).active){
+        wetFloorSigns.remove(i);
+        i=i-1; //decreases loop variable since we removed an element.
+      }
+    }
+  }
   // Moves the spinach.
   private void updateSpinach(float frame) {
     if (spinach != null) {
@@ -277,6 +289,24 @@ public class GameSession {
           } else {
             inventory.addItem(Items.LANYARD, 1);
             setHudMessage("You can only add wear one lanyard at a time!", 5);
+          }
+          break;
+        case WETFLOORSIGN:
+          WetFloorSign placedSign = new WetFloorSign();
+          Vector2 player_pos=new Vector2();
+          player.getBounds().getCenter(player_pos);
+          placedSign.place(player_pos);
+          wetFloorSigns.add(placedSign);
+          setHudMessage("Wet floor sign deployed!\nGeese will slow down near it!", announcementTime);
+          itemsUsed++;
+          break;
+        case SAFETYAPP:
+          if (safetyApp.secondsLeftToRecharge() <= 0) {
+            safetyApp.checkIn(this);
+            itemsUsed++;
+          } else {
+            // If there is already a boost, return the unused bread to the inventory
+            setHudMessage("Eduroam is down, try again later.\nSafety App recharges in"+safetyApp.secondsLeftToRecharge(), 5);
           }
           break;
         case SPINACH:
@@ -404,5 +434,12 @@ public class GameSession {
 
   public EndCondition getEndCondition() {
     return endCondition;
+  }
+
+  public List<WetFloorSign> getWetFloorSigns(){
+    return wetFloorSigns;
+  }
+  public SafetyApp getSafetyApp(){
+  return safetyApp;
   }
 }

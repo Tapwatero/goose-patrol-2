@@ -8,6 +8,7 @@ import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
 import com.goosepatrol.model.GameSession;
 import com.goosepatrol.model.ItemPickup;
+import com.goosepatrol.model.WetFloorSign;
 import com.goosepatrol.model.GameConfig;
 
 /**
@@ -21,6 +22,7 @@ public class MapView {
   private final Texture coffeeItemTexture = new Texture("items/Coffee.png");
   private final Texture breadItemTexture = new Texture("items/Bread.png");
   private final Texture lanyardItemTexture = new Texture("items/Lanyard.png");
+   private final Texture wetFloorSignItemTexture =  new Texture("items/WetFloorSign.png");
 
   public MapView(GameSession session, TiledMap tiledMap) {
     this.session = session;
@@ -39,7 +41,7 @@ public class MapView {
    * Draws the item pickup icons on the map. Called in GameScreen render()
    *
    */
-  public void drawItems(SpriteBatch batch, OrthographicCamera cam) {
+  public void drawItemPickups(SpriteBatch batch, OrthographicCamera cam) {
     batch.setProjectionMatrix(cam.combined);
     batch.begin();
     for (ItemPickup item : session.getItemPickups()) {
@@ -55,6 +57,9 @@ public class MapView {
             case LANYARD:
               pickup_texture=lanyardItemTexture;
               break;
+            case WETFLOORSIGN:
+              pickup_texture=wetFloorSignItemTexture;
+              break;
           
             default:
               pickup_texture=coffeeItemTexture;
@@ -64,6 +69,17 @@ public class MapView {
     }
       }
     batch.end();
+  }
+
+  public void drawPlacedItems(SpriteBatch batch, OrthographicCamera cam){
+    batch.setProjectionMatrix(cam.combined);
+    batch.begin();
+    for (WetFloorSign sign : session.getWetFloorSigns()) {
+      drawCentred(batch, wetFloorSignItemTexture, sign.getPosition().x, sign.getPosition().y);
+    }
+    
+    batch.end();
+   
   }
 
   private static void drawCentred(SpriteBatch batch, Texture picture, float x, float y) {

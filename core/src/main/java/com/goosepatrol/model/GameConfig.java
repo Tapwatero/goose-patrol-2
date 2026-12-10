@@ -111,6 +111,9 @@ public final class GameConfig {
   /** Controls what volume the background music plays at. */
   public static final float MUSIC_VOLUME = 0.25f;
 
+  public static final float WETFLOOR_SLOWMULTIPLIER =0.25f;
+
+  public static final float WETFLOOR_RADIUS=100.0f;
   /** Controls a multiplier for sound effect volume. Volume must still be specified in calls for relative volume control. */
   public static final float SOUND_MODIFIER = 0.5f;
 

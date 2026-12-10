@@ -47,7 +47,9 @@ public class InputHandler extends InputAdapter {
 
   public static final int COFFEE_KEY = Input.Keys.NUM_1;
   public static final int BREAD_KEY = Input.Keys.NUM_2;
-  public static final int LANYARD_KEY = Input.Keys.NUM_0;
+  public static final int SAFETYAPP_KEY= Input.Keys.NUM_4;
+  public static final int LANYARD_KEY = Input.Keys.NUM_6;
+  public static final int WETFLOORSIGN_KEY = Input.Keys.NUM_7;
   public static final int SPINACH_KEY = Input.Keys.NUM_3;
   private final GameSession session;
   private final IntPredicate isHeld;
@@ -80,24 +82,77 @@ public class InputHandler extends InputAdapter {
     }
 
     if (session.getState() == RunState.PLAYING) {
-      if (keycode == COFFEE_KEY) {
-        session.useItem(Items.COFFEE);
-        return true;
-      } else if (keycode == BREAD_KEY) {
-        session.useItem(Items.BREAD);
-        return true;
-      } else if (keycode == LANYARD_KEY) {
-        session.useItem(Items.LANYARD);
+      //if (session.itemsEnabled){
+        if (keycode == COFFEE_KEY) {
+         session.useItem(Items.COFFEE);
+         return true;
+        } else if (keycode == BREAD_KEY) {
+          session.useItem(Items.BREAD);
+          return true;
+       } else if (keycode == LANYARD_KEY) {
+          session.useItem(Items.LANYARD);
+          return true;
+       }
+        else if (keycode == WETFLOORSIGN_KEY) {
+         session.useItem(Items.WETFLOORSIGN);
+         return true;
+      }
+       else if (keycode == SAFETYAPP_KEY) {
+        session.useItem(Items.SAFETYAPP);
         return true;
       } else if (keycode == SPINACH_KEY) {
         session.useItem(Items.SPINACH);
         return true;
       }
+    //}
+
+    if(keycode==Input.Keys.NUMPAD_0){
+      session.getSafetyApp().codeInput(0,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_1){
+      session.getSafetyApp().codeInput(1,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_2){
+      session.getSafetyApp().codeInput(2,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_3){
+      session.getSafetyApp().codeInput(3,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_4){
+      session.getSafetyApp().codeInput(4,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_5){
+      session.getSafetyApp().codeInput(5,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_6){
+      session.getSafetyApp().codeInput(6,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_7){
+      session.getSafetyApp().codeInput(7,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_8){
+      session.getSafetyApp().codeInput(8,session);
+      return true;
+    }
+    else if(keycode==Input.Keys.NUMPAD_9){
+      session.getSafetyApp().codeInput(9,session);
+      return true;
+    }
 
     }
     
     return false;
   }
+
+  
 
   /**
    * Reads the held movement keys and passes the direction to the run (FR_MOVE). Call it once per frame, before GameSession.update.
