@@ -32,6 +32,13 @@ public class GooseMan implements Feedable{
   /** The point the goose man is walking to, in map pixels. */
   private final Vector2 target = new Vector2();
   private final Random random;
+
+  /** Modifiers added when spinach is used on a goose. Set to 1 by default. */
+  private int spinachHealthModifier = 1;
+  private float spinachSpeedModifier = 1f;
+
+  /** Indicates if the goose has been fed spinach. */
+  private boolean isSpinach = false;
   
   private final Vector2 velocity = new Vector2();
   private final Vector2 direction = new Vector2();
@@ -68,7 +75,7 @@ public class GooseMan implements Feedable{
     }
     direction.nor();
     facing = facingFor(direction, facing);
-    velocity.set(direction).scl(GameConfig.GOOSE_VELOCITY);
+    velocity.set(direction).scl(GameConfig.GOOSE_VELOCITY*spinachSpeedModifier);
 
     if (body.moveX(velocity.x * delta, map, map::solidOverlapping)) {
       velocity.x = 0;
@@ -115,9 +122,16 @@ public class GooseMan implements Feedable{
     return true;
   }
 
+  /** Superpowers gooseman, increasing his health and speed but in return rewards much more points on defeat. */
+  public void feedSpinach() {
+    spinachHealthModifier = GameConfig.SPINACH_HEALTH_MODIFIER;
+    spinachSpeedModifier = GameConfig.SPINACH_SPEED_MODIFIER;
+    isSpinach = true;
+  }
+
   /** Whether the goose has eaten all the bread it can (FR_FULLNESS). */
   public boolean isFull() {
-    return fullness >= GameConfig.GOOSE_MAN_FULLNESS;
+    return fullness >= (GameConfig.GOOSE_MAN_FULLNESS*spinachHealthModifier);
   }
 
   /** If the Goose Man is still running, so he can eat (FR_BOSS). */
@@ -128,7 +142,7 @@ public class GooseMan implements Feedable{
 
   @Override
   public int getMaxFullness() {
-    return GameConfig.GOOSE_MAN_FULLNESS;
+    return (GameConfig.GOOSE_MAN_FULLNESS*spinachHealthModifier);
   }
 
   public int getFullness() {
@@ -155,6 +169,14 @@ public class GooseMan implements Feedable{
 
   public Facing getFacing() {
     return facing;
+  }
+
+  public boolean isSpinach() {
+    return isSpinach;
+  }
+
+  public GooseKind getKind() {
+    return null;
   }
 
 }

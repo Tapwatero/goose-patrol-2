@@ -14,9 +14,9 @@ public class GameSession {
   private final GameClock clock;
   private final CampusMap map;
   private final Player player;
-  private final SoundSystem sound;
+  public final SoundSystem sound;
 
-  private final Inventory inventory = new Inventory(3, 3,1);
+  private final Inventory inventory = new Inventory(3, 3, 1);
 
   /** Null until enough geese have been fed (FR_BOSS). */
   private GooseMan gooseMan;
@@ -26,12 +26,15 @@ public class GameSession {
   private final GooseSpawner spawner;
 
   private final BreadDispenser dispenser = new BreadDispenser();
+  private final SpinachDispenser spinachdispenser = new SpinachDispenser();
   private final List<Goose> geese = new ArrayList<>();
   private final List<Bread> bread = new ArrayList<>();
   private final List<Egg> eggs = new ArrayList<>();
   private final List<ItemPickup> itemPickups;
   private final List<WetFloorSign> wetFloorSigns = new ArrayList<>();
   private final SafetyApp safetyApp= new SafetyApp();
+  private final List<EventHandler> eventHandler;
+  private Spinach spinach = null;
 
   // Every run opens waiting for the start key (FR_PAUSE).
   private RunState state = RunState.READY;
@@ -61,10 +64,8 @@ public class GameSession {
     this.player = player;
     this.spawner = spawner;
     this.sound = sound;
-    if (sound != null) {
-      sound.create();
-    }
     this.itemPickups = ItemPickup.fromMap(map);
+    this.eventHandler = EventHandler.fromMap(map);
   }
 
   /**
@@ -73,7 +74,7 @@ public class GameSession {
   public void start() {
     if (state == RunState.READY) {
       if (sound != null) {
-        sound.playMusic(sound.music_default, GameConfig.MUSIC_VOLUME);
+        sound.playMusic(sound.music_default);
       }
       state = RunState.PLAYING;
     }
@@ -116,22 +117,34 @@ public class GameSession {
       return;
     }
     player.update(moveX, moveY, frame, map);
+    updateItemPickups();
     updateHiddenEvents();
     updateGeese(frame);
     updateGooseMan(frame);
     updateBread(frame);
     updateWetFloorSigns(delta);
+    updateSpinach(frame);
   }
 
-  // Gives the item and story of a hidden event the student has just walked into and counts it (FR_EVENT_HIDDEN,
-  // FR_EVENT_EFFECT, FR_EVENT_COUNT).
+  // Gives the item the player walks into with a story.
+  private void updateItemPickups() {
+    Rectangle student = player.getBounds();
+    for (ItemPickup item : itemPickups) {
+      if (item.check(student)) {
+        inventory.addItem(item.getReward(), 1);
+        setHudMessage(item.getStory(), 5);
+      }
+    }
+  }
+
+  // Triggers the hidden event the player walks into and displays its story.
   private void updateHiddenEvents() {
     Rectangle student = player.getBounds();
-    for (ItemPickup event : itemPickups) {
+    for (EventHandler event : eventHandler) {
       if (event.check(student)) {
-        inventory.addItem(event.getReward(), 1);
-        setHudMessage(event.getStory(), 5);
-        eventsTriggered++;
+          triggerEvent(event.getEventCode());
+          setHudMessage(event.getStory(), 5);
+          eventsTriggered++;
       }
     }
   }
@@ -175,7 +188,6 @@ public class GameSession {
     if (gooseMan == null) {
       if (spawner != null && geeseFed >= GameConfig.GOOSE_MAN_AFTER_GEESE) {
         gooseMan = spawner.bringGooseMan(player.getBounds(), map, geese);
-        eventsTriggered++;
         setHudMessage("Goose Man has spawned!\nFeed him and you'll be able to escape!", 5);
       }
       return;
@@ -201,8 +213,12 @@ public class GameSession {
       if (piece.update(frame) && target.feed() && target != gooseMan) {
         geeseFed++;
         Rectangle box = target.getBounds();
+        boolean isWhite = false;
+        if (target.getKind() == GooseKind.WHITE) {
+          isWhite = true;
+        }
 
-        eggs.add(new Egg(box.x + box.width / 2, box.y + box.height / 2));
+        eggs.add(new Egg(box.x + box.width / 2, box.y + box.height / 2, isWhite));
       }
     }
     bread.removeIf(Bread::isGone);
@@ -214,6 +230,19 @@ public class GameSession {
       if (!wetFloorSigns.get(i).active){
         wetFloorSigns.remove(i);
         i=i-1; //decreases loop variable since we removed an element.
+      }
+    }
+  }
+  // Moves the spinach.
+  private void updateSpinach(float frame) {
+    if (spinach != null) {
+      if (spinach.isGone()) {
+        spinach = null;
+        return;
+      }
+      Feedable target = spinach.getTarget();
+      if (spinach.update(frame)) {
+        target.feedSpinach();
       }
     }
   }
@@ -280,7 +309,24 @@ public class GameSession {
             setHudMessage("Eduroam is down, try again later.\nSafety App recharges in"+safetyApp.secondsLeftToRecharge(), 5);
           }
           break;
+        case SPINACH:
+          spinach = spinachdispenser.update(player.getBounds(), geese, gooseMan, bread);
+          if (spinach == null) {
+            inventory.addItem(Items.SPINACH, 1);
+            setHudMessage("There are no geese nearby!", 5);
+          } else {
+            setHudMessage("Superpowers whatever goose it hits, but rewards much more points on defeat!", 5);
+            itemsUsed++;
+          }
+          break;
       }
+    }
+  }
+
+  public void triggerEvent(Events event) {
+    switch (event) {
+      case TEMP: //TODO: Delete this once proper events are implemented
+        break; //TODO: Delete this once proper events are implemented
     }
   }
 
@@ -342,12 +388,20 @@ public class GameSession {
     return Collections.unmodifiableList(bread);
   }
 
+  public Spinach getSpinach() {
+    return spinach;
+  }
+
   public List<Egg> getEggs() {
     return Collections.unmodifiableList(eggs);
   }
 
   public List<ItemPickup> getItemPickups(){
     return Collections.unmodifiableList(itemPickups);
+  }
+
+  public List<EventHandler> getEvents(){
+    return Collections.unmodifiableList(eventHandler);
   }
 
   public GooseMan getGooseMan(){
@@ -372,6 +426,10 @@ public class GameSession {
 
   public BreadDispenser getDispenser() {
     return dispenser;
+  }
+
+  public SpinachDispenser getSpinachDispenser() {
+    return spinachdispenser;
   }
 
   public EndCondition getEndCondition() {

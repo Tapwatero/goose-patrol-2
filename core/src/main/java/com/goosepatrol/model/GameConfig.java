@@ -108,11 +108,20 @@ public final class GameConfig {
   /** Scale for the map rendering. */
   public static final float MAP_SCALE = 8f;
 
+  /** Controls what volume the background music plays at. */
   public static final float MUSIC_VOLUME = 0.25f;
 
   public static final float WETFLOOR_SLOWMULTIPLIER =0.25f;
 
   public static final float WETFLOOR_RADIUS=100.0f;
+  /** Controls a multiplier for sound effect volume. Volume must still be specified in calls for relative volume control. */
+  public static final float SOUND_MODIFIER = 0.5f;
+
+  /** Controls the multiplier for health when spinach is used on a feedable. Int only to prevent decimal health values.*/
+  public static final int SPINACH_HEALTH_MODIFIER = 2;
+
+  /** Controls the multiplier for speed when spinach is used on a feedable */
+  public static final float SPINACH_SPEED_MODIFIER = 1.5f;
 
   private GameConfig() {
   }

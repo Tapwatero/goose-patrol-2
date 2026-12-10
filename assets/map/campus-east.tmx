@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="160" height="90" tilewidth="16" tileheight="16" infinite="0" nextlayerid="13" nextobjectid="179">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="160" height="90" tilewidth="16" tileheight="16" infinite="0" nextlayerid="14" nextobjectid="181">
  <tileset firstgid="1" name="Floor" tilewidth="16" tileheight="16" tilecount="400" columns="20">
   <image source="Tilemap for Floor.png" width="320" height="320"/>
   <tile id="0"/>
@@ -1157,10 +1157,12 @@
    <point/>
   </object>
  </objectgroup>
- <objectgroup id="9" name="Events">
+ <objectgroup id="9" name="Items">
   <object id="129" name="free-coffee" x="1472" y="960" width="96" height="32"/>
   <object id="178" name="wet-floor-sign" x="1827" y="180" width="96" height="32"/>
   <object id="177" name="lanyard" x="786" y="434" width="96" height="32"/>
   <object id="130" name="fire-drill" x="624" y="928" width="96" height="32"/>
+ </objectgroup>
+ <objectgroup id="13" name="Events">
  </objectgroup>
 </map>

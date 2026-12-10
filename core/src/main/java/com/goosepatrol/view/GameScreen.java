@@ -51,19 +51,21 @@ public class GameScreen extends ScreenAdapter {
     this.playerView.updateCameraPosition(camera);
   }
 
+  // test 3
+
   @Override
   public void render(float delta) {
-    readInput.run(); 
+    readInput.run();
 
-    session.update(delta); 
+    session.update(delta);
     if (session.getState() == RunState.ENDED) {
-      onRunEnded.run(); 
+      onRunEnded.run();
       return;
     }
 
     // Update camera position to follow player
     playerView.updateCameraPosition(camera);
-    
+
     ScreenUtils.clear(0.17f, 0.17f, 0.2f, 1f);
 
     worldViewport.apply();
@@ -79,7 +81,7 @@ public class GameScreen extends ScreenAdapter {
     hudViewport.apply();
     hud.drawBackground(hudViewport.getCamera().combined, hudViewport.getWorldWidth(), hudViewport.getWorldHeight());
     batch.setProjectionMatrix(hudViewport.getCamera().combined);
-    batch.begin();    
+    batch.begin();
     hud.draw(batch, hudViewport.getWorldWidth(), hudViewport.getWorldHeight());
     batch.end();
   }
@@ -91,7 +93,7 @@ public class GameScreen extends ScreenAdapter {
   }
 
   /**
-   * Pauses when the window is minimised or loses focus. 
+   * Pauses when the window is minimised or loses focus.
    */
   @Override
   public void pause() {

@@ -1,5 +1,6 @@
 package com.goosepatrol.input;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.goosepatrol.model.GameSession;
@@ -46,11 +47,15 @@ public class InputHandler extends InputAdapter {
 
   public static final int COFFEE_KEY = Input.Keys.NUM_1;
   public static final int BREAD_KEY = Input.Keys.NUM_2;
-  public static final int SAFETYAPP_KEY= Input.Keys.NUM_3;
+  public static final int SAFETYAPP_KEY= Input.Keys.NUM_4;
   public static final int LANYARD_KEY = Input.Keys.NUM_6;
   public static final int WETFLOORSIGN_KEY = Input.Keys.NUM_7;
+  public static final int SPINACH_KEY = Input.Keys.NUM_3;
   private final GameSession session;
   private final IntPredicate isHeld;
+
+  // Ensures footsteps are not called every frame
+  private float footstepTimer;
 
   /**
    * Makes the key handler for one run.
@@ -94,6 +99,9 @@ public class InputHandler extends InputAdapter {
       }
        else if (keycode == SAFETYAPP_KEY) {
         session.useItem(Items.SAFETYAPP);
+        return true;
+      } else if (keycode == SPINACH_KEY) {
+        session.useItem(Items.SPINACH);
         return true;
       }
     //}
@@ -152,8 +160,15 @@ public class InputHandler extends InputAdapter {
    * right gives x = 0.
    */
   public void readMovement() {
+    if (session.sound != null) {
+      footstepTimer += Gdx.graphics.getDeltaTime();
+    }
     int x = axis(LEFT_KEY, LEFT_ARROW, RIGHT_KEY, RIGHT_ARROW);
     int y = axis(DOWN_KEY, DOWN_ARROW, UP_KEY, UP_ARROW);
+    if ((x != 0 || y != 0) && footstepTimer >= 0.5f && session.sound != null) {
+      session.sound.playSoundRandom(session.sound.playerFootstep, 1.0f);
+      footstepTimer = 0;
+    }
     session.setMoveInput(x, y);
   }
 

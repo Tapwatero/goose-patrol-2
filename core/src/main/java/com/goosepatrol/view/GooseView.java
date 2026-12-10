@@ -38,6 +38,8 @@ public class GooseView {
   private final Texture whiteIdleSheet = new Texture("geese/White Goose Idle.png");
   private final Texture breadPicture = new Texture("items/Bread.png");
   private final Texture eggPicture = new Texture("items/Egg.png");
+  private final Texture eggPictureWhite = new Texture("items/White Egg.png");
+  private final Texture spinachPicture = new Texture("items/Spinach.png");
 
   private final Animation<TextureRegion> walk = loop(walkSheet);
   private final Animation<TextureRegion> idle = loop(idleSheet);
@@ -61,7 +63,12 @@ public class GooseView {
     batch.setProjectionMatrix(cam.combined);
     batch.begin();
     for (Egg egg : session.getEggs()) {
-      drawCentred(batch, eggPicture, egg.x(), egg.y());
+      if (egg.isWhite()) {
+        drawCentred(batch, eggPictureWhite, egg.x(), egg.y());
+
+      } else {
+        drawCentred(batch, eggPicture, egg.x(), egg.y());
+      }
     }
     batch.end();
   }
@@ -78,6 +85,10 @@ public class GooseView {
     for (Bread piece : session.getBread()) {
       Vector2 middle = piece.getMiddle();
       drawCentred(batch, breadPicture, middle.x, middle.y);
+    }
+    if (session.getSpinach() != null) {
+      Vector2 middle = session.getSpinach().getMiddle();
+      drawCentred(batch, spinachPicture, middle.x, middle.y);
     }
     batch.end();
 
@@ -120,7 +131,13 @@ public class GooseView {
     float scale = GameConfig.MAP_SCALE;
     float x = box.x * scale;
     float y = (box.y + FRAME_SIZE) * scale;
-    float filled = (float) goose.getFullness() / GameConfig.GOOSE_FULLNESS;
+    float filled;
+    if (goose.isSpinach() == true) {
+      filled = (float) goose.getFullness() / (GameConfig.GOOSE_FULLNESS*GameConfig.SPINACH_HEALTH_MODIFIER);
+
+    } else {
+      filled = (float) goose.getFullness() / GameConfig.GOOSE_FULLNESS;
+    }
     shapeRenderer.setColor(0.15f, 0.15f, 0.15f, 1f);
     shapeRenderer.rect(x, y, box.width * scale, BAR_HEIGHT * scale);
     shapeRenderer.setColor(1f, 0.8f, 0.2f, 1f);
@@ -142,7 +159,9 @@ public class GooseView {
     whiteWalkSheet.dispose();
     whiteIdleSheet.dispose();
     breadPicture.dispose();
+    spinachPicture.dispose();
     eggPicture.dispose();
+    eggPictureWhite.dispose();
     shapeRenderer.dispose();
   }
 }

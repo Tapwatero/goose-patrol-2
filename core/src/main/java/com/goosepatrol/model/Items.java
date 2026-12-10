@@ -7,4 +7,5 @@ public enum Items {
   LANYARD,
   WETFLOORSIGN,
   SAFETYAPP,
+  SPINACH,
 }

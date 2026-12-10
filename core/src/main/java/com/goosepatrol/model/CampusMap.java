@@ -18,23 +18,27 @@ public class CampusMap {
   private final List<Rectangle> deepWater;
   private final List<Rectangle> shallowWater;
 
-  /** The hidden event zones, by name (FR_EVENT_HIDDEN). */
+  /** The item pickup zones, by name. */
+  private final Map<String, Rectangle> itemZones;
+
+  /** The event zones, by name. */
   private final Map<String, Rectangle> eventZones;
 
   /**
    * Makes the map. The game add CampusMapLoader.
    */
   public CampusMap(float width, float height, List<Rectangle> solids, Vector2 studentStart) {
-    this(width, height, solids, List.of(), List.of(), Map.of(), studentStart);
+    this(width, height, solids, List.of(), List.of(), Map.of(), Map.of(), studentStart);
   }
 
   public CampusMap(float width, float height, List<Rectangle> solids, List<Rectangle> deepWater,
-      List<Rectangle> shallowWater, Map<String, Rectangle> eventZones, Vector2 studentStart) {
+      List<Rectangle> shallowWater, Map<String, Rectangle> itemZones, Map<String, Rectangle> eventZones, Vector2 studentStart) {
     this.width = width;
     this.height = height;
     this.solids = List.copyOf(solids);
     this.deepWater = List.copyOf(deepWater);
     this.shallowWater = List.copyOf(shallowWater);
+    this.itemZones = Map.copyOf(itemZones);
     this.eventZones = Map.copyOf(eventZones);
     this.studentStart = new Vector2(studentStart);
   }
@@ -87,7 +91,13 @@ public class CampusMap {
     return new Vector2(studentStart);
   }
 
-  /** The hidden event zone with this name, or null if the map has none (FR_EVENT_HIDDEN). */
+  /** The item zone with this name, or null if the map has none */
+  public Rectangle getItemZone(String name) {
+    Rectangle zone = itemZones.get(name);
+    return zone == null ? null : new Rectangle(zone);
+  }
+
+  /** The event zone with this name, or null if the map has none */
   public Rectangle getEventZone(String name) {
     Rectangle zone = eventZones.get(name);
     return zone == null ? null : new Rectangle(zone);

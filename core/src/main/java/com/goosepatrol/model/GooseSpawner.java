@@ -22,9 +22,12 @@ public class GooseSpawner {
 
   private int waves;
 
+  private final SoundSystem sound;
+
   /** Makes the spawner for one run; a test can pass a Random with a fixed seed. */
-  public GooseSpawner(Random random) {
+  public GooseSpawner(Random random, SoundSystem sound) {
     this.random = random;
+    this.sound = sound;
   }
 
   /** Brings in a wave when one is due, and returns the new geese (FR_SPAWN). */
@@ -41,8 +44,11 @@ public class GooseSpawner {
       Vector2 place = arrivalPlace(student, map, geese, arrivals);
       if (place != null) {
         GooseKind kind = random.nextFloat() < GameConfig.WHITE_GOOSE_CHANCE ? GooseKind.WHITE : GooseKind.CANADIAN;
-        arrivals.add(new Goose(place, kind));
+        arrivals.add(new Goose(place, kind, sound));
       }
+    }
+    if (sound != null) {
+      sound.playSound(sound.gooseHonk1, 0.75f);
     }
     return arrivals;
   }

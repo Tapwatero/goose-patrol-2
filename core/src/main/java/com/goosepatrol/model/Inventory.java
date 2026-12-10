@@ -6,6 +6,7 @@ public class Inventory {
     private int lanyardCount; //single item so only 0 or 1
     private int signCount;
     private int safetyappCount; //unneeded?
+    private int spinachCount;
 
     public Inventory() {
         this.coffeeCount = 0;
@@ -13,14 +14,16 @@ public class Inventory {
         this.lanyardCount = 0;
         this.signCount= 0;
         this.safetyappCount = 0;
+        this.spinachCount = 0;
     }
 
-    public Inventory(int coffeeCount, int breadCount, int safetyappCount) {
+    public Inventory(int coffeeCount, int breadCount, int safetyappCount, int spinachCount) {
         this.coffeeCount = coffeeCount;
         this.breadCount = breadCount;
          this.lanyardCount = 0;
         this.signCount= 0;
         this.safetyappCount = safetyappCount;
+        this.spinachCount = spinachCount;
     }
 
     public void addItem(Items item, int count) {
@@ -40,6 +43,8 @@ public class Inventory {
             case SAFETYAPP:
                 //inf uses, just on a recharge
                 break;
+            case SPINACH:
+                spinachCount += count;
         }
     }
 
@@ -72,6 +77,12 @@ public class Inventory {
             case SAFETYAPP:
                 //recharge handled in effect
                 return true;
+            case SPINACH:
+                if (spinachCount > 0) {
+                    spinachCount--;
+                    return true;
+                }
+                break;
         }
         return false;
     }
@@ -88,6 +99,8 @@ public class Inventory {
                 return signCount;
             case SAFETYAPP:
                 return safetyappCount;
+            case SPINACH:
+                return spinachCount;
             default:
                 return 0;
         }
