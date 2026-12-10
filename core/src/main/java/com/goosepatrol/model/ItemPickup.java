@@ -35,9 +35,9 @@ public class ItemPickup {
     addIfOnMap(itemPickups, map.getItemZone(FIRE_DRILL_ZONE), Items.BREAD,
         "Fire drill! Someone left their lunch behind.\n+1 bread");
     addIfOnMap(itemPickups, map.getEventZone(LANYARD_ZONE), Items.LANYARD, 
-    "Must be Gooseman's ID.\nLanyard found");
+      "Must be Gooseman's ID.\nLanyard found");
     addIfOnMap(itemPickups, map.getEventZone(WETFLOORSIGN_ZONE), Items.WETFLOORSIGN, 
-    "Looks like the geese got the cleaners too..\n+1 Wet floor sign");
+      "Looks like the geese got the cleaners too..\n+1 Wet floor sign");
     return itemPickups;
   }
 

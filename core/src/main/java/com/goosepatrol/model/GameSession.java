@@ -16,7 +16,7 @@ public class GameSession {
   private final Player player;
   public final SoundSystem sound;
 
-  private final Inventory inventory = new Inventory(3, 3, 1);
+  private final Inventory inventory = new Inventory(3, 3, 1, 1);
 
   /** Null until enough geese have been fed (FR_BOSS). */
   private GooseMan gooseMan;

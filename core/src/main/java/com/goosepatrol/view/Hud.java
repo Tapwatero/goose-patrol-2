@@ -98,6 +98,7 @@ public class Hud {
       if (session.getInventory().getItemCount(Items.LANYARD) > 0) {
         batch.draw(lanyardItemTexture, inventoryX + INVENTORY_SCALE + 5*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
           font.draw(batch, "6 (x" + session.getInventory().getItemCount(Items.LANYARD) + ")", inventoryX + INVENTORY_SCALE + 5*itemGap, inventoryY - INVENTORY_SCALE);
+      }
 
       if (session.getInventory().getItemCount(Items.SPINACH) > 0) {
         batch.draw(spinachItemTexture, inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);

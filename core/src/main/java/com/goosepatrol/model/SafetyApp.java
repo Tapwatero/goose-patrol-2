@@ -2,8 +2,6 @@ package com.goosepatrol.model;
 
 import java.util.Random;
 
-import com.goosepatrol.input.InputHandler;
-
 public class SafetyApp {
     String checkInCode="";
     public int secondsLeftToRecharge(){
