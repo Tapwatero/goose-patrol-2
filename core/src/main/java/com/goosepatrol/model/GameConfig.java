@@ -110,6 +110,10 @@ public final class GameConfig {
 
   public static final float MUSIC_VOLUME = 0.25f;
 
+  public static final float WETFLOOR_SLOWMULTIPLIER =0.25f;
+
+  public static final float WETFLOOR_RADIUS=100.0f;
+
   private GameConfig() {
   }
 }

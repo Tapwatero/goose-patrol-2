@@ -33,6 +33,8 @@ public class Hud {
   private final Texture coffeeItemTexture = new Texture("items/Coffee.png");
   private final Texture breadItemTexture = new Texture("items/Bread.png");
   private final Texture lanyardItemTexture = new Texture("items/Lanyard.png");
+  private final Texture wetFloorSignItemTexture =  new Texture("items/WetFloorSign.png");
+  private final Texture safetyAppItemTexture =  new Texture("items/CampusSafetyApp.png");
   private final int itemSize = 16 * INVENTORY_SCALE;
   private final int itemGap = itemSize + INVENTORY_SCALE;
 
@@ -88,11 +90,20 @@ public class Hud {
         else
           font.draw(batch, formatTime(boostTime), inventoryX + INVENTORY_SCALE + itemGap, inventoryY - INVENTORY_SCALE);
       }
-
-      if (session.getInventory().getItemCount(Items.LANYARD) > 0) {
-        batch.draw(lanyardItemTexture, inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
-          font.draw(batch, "3 (x" + session.getInventory().getItemCount(Items.LANYARD) + ")", inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY - INVENTORY_SCALE);
+      if (session.getInventory().getItemCount(Items.SAFETYAPP) > 0) {
+        batch.draw(safetyAppItemTexture, inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
+          font.draw(batch, "3 (x" + session.getInventory().getItemCount(Items.SAFETYAPP) + ")", inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY - INVENTORY_SCALE);
       }
+      if (session.getInventory().getItemCount(Items.LANYARD) > 0) {
+        batch.draw(lanyardItemTexture, inventoryX + INVENTORY_SCALE + 5*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
+          font.draw(batch, "6 (x" + session.getInventory().getItemCount(Items.LANYARD) + ")", inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY - INVENTORY_SCALE);
+      }
+
+      if (session.getInventory().getItemCount(Items.WETFLOORSIGN) > 0) {
+        batch.draw(wetFloorSignItemTexture, inventoryX + INVENTORY_SCALE + 6*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
+          font.draw(batch, "7 (x" + session.getInventory().getItemCount(Items.WETFLOORSIGN) + ")", inventoryX + INVENTORY_SCALE + 2*itemGap, inventoryY - INVENTORY_SCALE);
+      }
+
     }
   }
 
