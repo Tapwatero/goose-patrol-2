@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.2.0](https://github.com/Tapwatero/goose-patrol-2/compare/goosepatrol-v1.1.0...goosepatrol-v1.2.0) (2026-12-11)
+
+
+### Features
+
+* Egg colour matches goose colour ([c1b3ec9](https://github.com/Tapwatero/goose-patrol-2/commit/c1b3ec96d5bda5861d9c227f857f5527e3bf435d))
+* full safety app ([21f2ba6](https://github.com/Tapwatero/goose-patrol-2/commit/21f2ba6cf7f65e83c0f2b12c134a5a40e39691db))
+* Sound Effects 1 (footsteps, goose spawn, goose pacification) ([e1c48fd](https://github.com/Tapwatero/goose-patrol-2/commit/e1c48fdc98c4f8d5135c51b42b181ab545c31d6d))
+* Spinach Item ([93ddb4a](https://github.com/Tapwatero/goose-patrol-2/commit/93ddb4a38b8fefcc4adee6c2323d8b8fe803de33))
+* Wet floor sign + safety app +item buttons refactoring ([3a6cc54](https://github.com/Tapwatero/goose-patrol-2/commit/3a6cc5480fcf62f1b79457ee8ca5091e3c4cb9cd))
+
+
+### Bug Fixes
+
+* Add null checks for sound effects ([78c9beb](https://github.com/Tapwatero/goose-patrol-2/commit/78c9beb36852831552256c28c165140bb9694407))
+
 ## [1.1.0](https://github.com/Tapwatero/goose-patrol-2/compare/goosepatrol-v1.0.0...goosepatrol-v1.1.0) (2026-12-07)
 
 
