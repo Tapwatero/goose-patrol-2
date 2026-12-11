@@ -61,6 +61,9 @@ public class Hud {
       if (session.getHudMessageTime() > 0) {
         font.draw(batch, session.getHudMessage(), 0, height / 2 + MARGIN*10, width, Align.center, false);
       }
+      if (session.getCheckInMessageTime() > 0){
+        font.draw(batch, session.getCheckInMessage(), 0, height / 2 + MARGIN*15, width, Align.center, false);
+      }
 
       font.draw(batch, "Geese fed: " + session.getGeeseFed(), MARGIN, height - MARGIN * 3);
       font.draw(batch, "Items used: " + session.getItemsUsed(), MARGIN, height - MARGIN * 4);
@@ -93,7 +96,11 @@ public class Hud {
       }
       if (session.getInventory().getItemCount(Items.SAFETYAPP) > 0) {
         batch.draw(safetyAppItemTexture, inventoryX + INVENTORY_SCALE + 3*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
+        if(session.getSafetyApp().secondsLeftToRecharge()<=0){
           font.draw(batch, "4 (x" + session.getInventory().getItemCount(Items.SAFETYAPP) + ")", inventoryX + INVENTORY_SCALE + 3*itemGap, inventoryY - INVENTORY_SCALE);
+        }else{
+          font.draw(batch, formatTime(session.getSafetyApp().secondsLeftToRecharge()), inventoryX + INVENTORY_SCALE+3*itemGap, inventoryY - INVENTORY_SCALE);
+          }
       }
       if (session.getInventory().getItemCount(Items.LANYARD) > 0) {
         batch.draw(lanyardItemTexture, inventoryX + INVENTORY_SCALE + 5*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);

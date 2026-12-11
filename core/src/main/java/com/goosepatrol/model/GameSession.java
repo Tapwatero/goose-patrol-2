@@ -32,7 +32,7 @@ public class GameSession {
   private final List<Egg> eggs = new ArrayList<>();
   private final List<ItemPickup> itemPickups;
   private final List<WetFloorSign> wetFloorSigns = new ArrayList<>();
-  private final SafetyApp safetyApp= new SafetyApp();
+  private final SafetyApp safetyApp;
   private final List<EventHandler> eventHandler;
   private Spinach spinach = null;
 
@@ -52,6 +52,9 @@ public class GameSession {
   private String announcementMessage;
   private double announcementTime;
 
+  private String checkInMessage;
+  private double checkInMessageTime;
+
   /** Makes a run with no geese that waits for the start key, for tests. */
   public GameSession(GameClock clock, CampusMap map, Player player) {
     this(clock, map, player, null, null);
@@ -66,6 +69,7 @@ public class GameSession {
     this.sound = sound;
     this.itemPickups = ItemPickup.fromMap(map);
     this.eventHandler = EventHandler.fromMap(map);
+    this.safetyApp=new SafetyApp(this);
   }
 
   /**
@@ -111,6 +115,13 @@ public class GameSession {
     if (announcementTime > 0) {
       announcementTime -= frame;
     }
+    if (checkInMessageTime > 0) {
+      checkInMessageTime -= frame;
+    }
+    else if(safetyApp.getCodeInputActive())
+    {
+      safetyApp.checkInFailed(this);
+    }
     
     if (clock.isUp()) {
       endGame(EndCondition.TIMER);
@@ -124,6 +135,7 @@ public class GameSession {
     updateBread(frame);
     updateWetFloorSigns(delta);
     updateSpinach(frame);
+    updateSafetyApp(delta);
   }
 
   // Gives the item the player walks into with a story.
@@ -246,6 +258,9 @@ public class GameSession {
       }
     }
   }
+  private void updateSafetyApp(float delta){
+    safetyApp.update(delta);
+  }
 
   /**
    * Sets the direction the player is asking the student to move in (FR_MOVE). The input handler calls this every
@@ -297,7 +312,7 @@ public class GameSession {
           player.getBounds().getCenter(player_pos);
           placedSign.place(player_pos);
           wetFloorSigns.add(placedSign);
-          setHudMessage("Wet floor sign deployed!\nGeese will slow down near it!", announcementTime);
+          setHudMessage("Wet floor sign deployed!\nGeese will slow down near it!", 5);
           itemsUsed++;
           break;
         case SAFETYAPP:
@@ -305,8 +320,9 @@ public class GameSession {
             safetyApp.checkIn(this);
             itemsUsed++;
           } else {
-            // If there is already a boost, return the unused bread to the inventory
-            setHudMessage("Eduroam is down, try again later.\nSafety App recharges in"+safetyApp.secondsLeftToRecharge(), 5);
+            if (!safetyApp.hintActive){
+              setHudMessage("Eduroam is down, try again later", 5);
+            }
           }
           break;
         case SPINACH:
@@ -349,6 +365,18 @@ public class GameSession {
   
   public double getHudMessageTime() {
     return announcementTime;
+  }
+  public void setCheckInMessage(String message, double displayTime) {
+    checkInMessage = message;
+    checkInMessageTime = displayTime;
+  }
+
+  public String getCheckInMessage() {
+    return checkInMessage;
+  }
+  
+  public double getCheckInMessageTime() {
+    return checkInMessageTime;
   }
 
   public int getMoveX() {

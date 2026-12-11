@@ -7,9 +7,11 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.goosepatrol.model.GameConfig;
 import com.goosepatrol.model.GameSession;
 import com.goosepatrol.model.Player;
+import com.goosepatrol.model.SafetyApp;
 
 /**
  * Renders the player from the current run on the screen
@@ -124,6 +126,10 @@ public class PlayerView {
     if (player.getShield() > 0) {
       drawShieldBar(player);
     }
+    SafetyApp safetyApp=session.getSafetyApp();
+    if (safetyApp.getHintActive()){
+      drawHintPointer(player,safetyApp);
+    }
     shapeRenderer.end();
   }
 
@@ -161,6 +167,13 @@ public class PlayerView {
     // Filled section (remaining stamina)
     shapeRenderer.setColor(0.1f, 0.3f, 1.0f, 1f);
     shapeRenderer.rect(x, y+40, BAR_WIDTH * filled * scale, BAR_HEIGHT * scale);
+  }
+
+  private void drawHintPointer(Player player,SafetyApp safetyApp){
+    shapeRenderer.setColor(0.1f,0.3f,1.0f,1f);
+    Vector2 playerPosition=new Vector2();
+    player.getBounds().getCenter(playerPosition);
+    shapeRenderer.rectLine(new Vector2(playerPosition.x*GameConfig.MAP_SCALE,playerPosition.y*GameConfig.MAP_SCALE), safetyApp.getHintLocation(),50);
   }
 
   public void dispose() {
