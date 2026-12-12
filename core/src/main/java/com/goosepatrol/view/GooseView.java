@@ -8,8 +8,8 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
-import com.goosepatrol.model.Bread;
-import com.goosepatrol.model.Egg;
+import com.goosepatrol.model.Projectile;
+import com.goosepatrol.model.ProjectileType;
 import com.goosepatrol.model.Facing;
 import com.goosepatrol.model.GameConfig;
 import com.goosepatrol.model.GameSession;
@@ -37,9 +37,8 @@ public class GooseView {
   private final Texture whiteWalkSheet = new Texture("geese/White Goose Chase.png");
   private final Texture whiteIdleSheet = new Texture("geese/White Goose Idle.png");
   private final Texture breadPicture = new Texture("items/Bread.png");
-  private final Texture eggPicture = new Texture("items/Egg.png");
-  private final Texture eggPictureWhite = new Texture("items/White Egg.png");
   private final Texture spinachPicture = new Texture("items/Spinach.png");
+  private final Texture eggPicture = new Texture("items/Egg.png");
 
   private final Animation<TextureRegion> walk = loop(walkSheet);
   private final Animation<TextureRegion> idle = loop(idleSheet);
@@ -58,21 +57,6 @@ public class GooseView {
     return new Animation<>(SECONDS_PER_FRAME, frames);
   }
 
-  /** Draws the eggs, before the student so the student walks over them. */
-  public void drawEggs(SpriteBatch batch, OrthographicCamera cam) {
-    batch.setProjectionMatrix(cam.combined);
-    batch.begin();
-    for (Egg egg : session.getEggs()) {
-      if (egg.isWhite()) {
-        drawCentred(batch, eggPictureWhite, egg.x(), egg.y());
-
-      } else {
-        drawCentred(batch, eggPicture, egg.x(), egg.y());
-      }
-    }
-    batch.end();
-  }
-
   /** Draws the geese, the bread and the fullness bars, after the student so they are on top. */
   public void draw(SpriteBatch batch, OrthographicCamera cam) {
     // Play time stops while paused, so the geese don't flap during a pause.
@@ -82,13 +66,16 @@ public class GooseView {
     for (Goose goose : session.getGeese()) {
       drawGoose(batch, goose, playSeconds);
     }
-    for (Bread piece : session.getBread()) {
-      Vector2 middle = piece.getMiddle();
-      drawCentred(batch, breadPicture, middle.x, middle.y);
-    }
-    if (session.getSpinach() != null) {
-      Vector2 middle = session.getSpinach().getMiddle();
-      drawCentred(batch, spinachPicture, middle.x, middle.y);
+    for (Projectile attack : session.getProjectiles()) {
+      Vector2 middle = attack.getMiddle();
+      ProjectileType type = attack.getProjectileType();
+      if (type == ProjectileType.BREAD) {
+        drawCentred(batch, breadPicture, middle.x, middle.y);
+      } else if (type == ProjectileType.SPINACH) {
+        drawCentred(batch, spinachPicture, middle.x, middle.y);
+      } else if (type == ProjectileType.EGG) {
+        drawCentred(batch, eggPicture, middle.x, middle.y);
+      }
     }
     batch.end();
 
@@ -161,7 +148,6 @@ public class GooseView {
     breadPicture.dispose();
     spinachPicture.dispose();
     eggPicture.dispose();
-    eggPictureWhite.dispose();
     shapeRenderer.dispose();
   }
 }

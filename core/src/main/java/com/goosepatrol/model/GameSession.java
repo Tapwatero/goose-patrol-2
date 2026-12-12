@@ -1,6 +1,8 @@
 package com.goosepatrol.model;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Circle;
+import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,16 +27,14 @@ public class GameSession {
   /** Brings the geese in waves (FR_SPAWN) null means no geese, as in most tests. */
   private final GooseSpawner spawner;
 
-  private final BreadDispenser dispenser = new BreadDispenser();
-  private final SpinachDispenser spinachdispenser = new SpinachDispenser();
+  private final ProjectileDispenser dispenser = new ProjectileDispenser();
   private final List<Goose> geese = new ArrayList<>();
-  private final List<Bread> bread = new ArrayList<>();
-  private final List<Egg> eggs = new ArrayList<>();
+  private final List<Projectile> projectiles = new ArrayList<>();
   private final List<ItemPickup> itemPickups;
   private final List<WetFloorSign> wetFloorSigns = new ArrayList<>();
   private final SafetyApp safetyApp;
   private final List<EventHandler> eventHandler;
-  private Spinach spinach = null;
+  private final List<Circle> slippyZones = new ArrayList<>();
 
   // Every run opens waiting for the start key (FR_PAUSE).
   private RunState state = RunState.READY;
@@ -127,14 +127,15 @@ public class GameSession {
       endGame(EndCondition.TIMER);
       return;
     }
+    updateSlippyValue();
     player.update(moveX, moveY, frame, map);
     updateItemPickups();
     updateHiddenEvents();
     updateGeese(frame);
     updateGooseMan(frame);
-    updateBread(frame);
+    throwBread(frame);
+    updateProjectile(frame);
     updateWetFloorSigns(delta);
-    updateSpinach(frame);
     updateSafetyApp(delta);
   }
 
@@ -144,7 +145,9 @@ public class GameSession {
     for (ItemPickup item : itemPickups) {
       if (item.check(student)) {
         inventory.addItem(item.getReward(), 1);
-        setHudMessage(item.getStory(), 5);
+        if (item.getStory() != null) {
+          setHudMessage(item.getStory(), 5);
+        }
       }
     }
   }
@@ -214,26 +217,58 @@ public class GameSession {
   }
 
   // Throws and moves the bread, and feeds the geese; a goose that gets full lays an egg (FR_BREAD, FR_FULLNESS).
-  private void updateBread(float frame) {
-    Bread thrown = dispenser.update(frame, player.getBounds(), geese, gooseMan, bread);
+  private void throwBread(float frame) {
+    Projectile thrown = dispenser.update(frame, player.getBounds(), geese, gooseMan, projectiles);
     if (thrown != null) {
-      bread.add(thrown);
+      projectiles.add(thrown);
     }
-    for (Bread piece : bread) {
-      Feedable target = piece.getTarget();
-      // A full Goose Man is defeated (FR_BOSS), but he isn't a goose fed and lays no egg.
-      if (piece.update(frame) && target.feed() && target != gooseMan) {
-        geeseFed++;
-        Rectangle box = target.getBounds();
-        boolean isWhite = false;
-        if (target.getKind() == GooseKind.WHITE) {
-          isWhite = true;
-        }
+  }
 
-        eggs.add(new Egg(box.x + box.width / 2, box.y + box.height / 2, isWhite));
+  //Moves the projectiles, and if necessary, feeds the geese; a goose that gets full lays an egg (FR_BREAD, FR_FULLNESS).
+  private void updateProjectile(float frame) {
+    for (Projectile attack : projectiles) {
+      Feedable target = attack.getTarget();
+      // A full Goose Man is defeated (FR_BOSS), but he isn't a goose fed and lays no egg.
+      if (attack.getProjectileType() == ProjectileType.BREAD) {
+        if (attack.update(frame) && target.feed() && target != gooseMan) {
+          geeseFed++;
+          Rectangle box = target.getBounds();
+          int isWhite = 0;
+          if (target.getKind() == GooseKind.WHITE) {
+            isWhite = 1;
+          }
+          ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
+        }
+      } else if (attack.getProjectileType() == ProjectileType.SPINACH) {
+        if (attack.update(frame)) {
+          target.feedSpinach();
+        }
+      } else if (attack.getProjectileType() == ProjectileType.EGG) {
+        if (attack.update(frame)) {
+          Vector2 middle = attack.getMiddle();
+          Circle area = new Circle(middle.x, middle.y, GameConfig.EGG_LAUNCHER_RADIUS);
+          slippyZones.add(area);
+          for (Goose goose : geese) {
+            if (Intersector.overlaps(area, goose.getBounds())) {
+              if (goose.feedMax()) {
+                geeseFed++;
+                Rectangle box = target.getBounds();
+                int isWhite = 0;
+                if (target.getKind() == GooseKind.WHITE) {
+                  isWhite = 1;
+                }
+                ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
+              }
+            }
+          }
+          if (gooseMan != null && Intersector.overlaps(area, gooseMan.getBounds())) {
+            gooseMan.feed(GameConfig.EGG_LAUNCHER_BOSS_DAMAGE);
+          }
+        }
       }
     }
-    bread.removeIf(Bread::isGone);
+    projectiles.removeIf(Projectile::isGone);
+
   }
 
   private void updateWetFloorSigns(float delta){
@@ -245,21 +280,17 @@ public class GameSession {
       }
     }
   }
-  // Moves the spinach.
-  private void updateSpinach(float frame) {
-    if (spinach != null) {
-      if (spinach.isGone()) {
-        spinach = null;
-        return;
-      }
-      Feedable target = spinach.getTarget();
-      if (spinach.update(frame)) {
-        target.feedSpinach();
-      }
-    }
-  }
+  
   private void updateSafetyApp(float delta){
     safetyApp.update(delta);
+  }
+
+  private void updateSlippyValue() {
+    for (Circle slippyZone : slippyZones) {
+      if (Intersector.overlaps(slippyZone, player.getBounds())) {
+        player.setSlippyModifier(true);
+      }
+    }
   }
 
   /**
@@ -326,16 +357,30 @@ public class GameSession {
           }
           break;
         case SPINACH:
-          spinach = spinachdispenser.update(player.getBounds(), geese, gooseMan, bread);
+          Projectile spinach = dispenser.update(player.getBounds(), geese, gooseMan, projectiles, ProjectileType.SPINACH);
           if (spinach == null) {
             inventory.addItem(Items.SPINACH, 1);
             setHudMessage("There are no geese nearby!", 5);
           } else {
+            projectiles.add(spinach);
             setHudMessage("Superpowers whatever goose it hits, but rewards much more points on defeat!", 5);
             itemsUsed++;
           }
           break;
+        case EGGLAUNCHER:
+          Projectile egg = dispenser.update(player.getBounds(), geese, gooseMan, projectiles, ProjectileType.EGG);
+          if (egg == null) {
+            inventory.addItem(Items.EGGLAUNCHER, 1);
+            setHudMessage("There are no geese nearby!", 5);
+          } else {
+            projectiles.add(egg);
+            setHudMessage("Eggs do more damage and have an area of effect, but watch out for slippy floors!", 5);
+            itemsUsed++;
+          }
+          break;
       }
+    } else if (item == Items.EGGLAUNCHER) {
+        setHudMessage("You don't have any eggs! Geese drop them when fed!", 5);
     }
   }
 
@@ -412,16 +457,8 @@ public class GameSession {
     return Collections.unmodifiableList(geese);
   }
 
-  public List<Bread> getBread() {
-    return Collections.unmodifiableList(bread);
-  }
-
-  public Spinach getSpinach() {
-    return spinach;
-  }
-
-  public List<Egg> getEggs() {
-    return Collections.unmodifiableList(eggs);
+  public List<Projectile> getProjectiles() {
+    return Collections.unmodifiableList(projectiles);
   }
 
   public List<ItemPickup> getItemPickups(){
@@ -452,12 +489,8 @@ public class GameSession {
     return inventory;
   }
 
-  public BreadDispenser getDispenser() {
+  public ProjectileDispenser getDispenser() {
     return dispenser;
-  }
-
-  public SpinachDispenser getSpinachDispenser() {
-    return spinachdispenser;
   }
 
   public EndCondition getEndCondition() {

@@ -22,7 +22,9 @@ public class MapView {
   private final Texture coffeeItemTexture = new Texture("items/Coffee.png");
   private final Texture breadItemTexture = new Texture("items/Bread.png");
   private final Texture lanyardItemTexture = new Texture("items/Lanyard.png");
-   private final Texture wetFloorSignItemTexture =  new Texture("items/WetFloorSign.png");
+  private final Texture wetFloorSignItemTexture =  new Texture("items/WetFloorSign.png");
+  private final Texture eggItemTexture = new Texture("items/Egg.png");
+  private final Texture eggItemTextureWhite = new Texture("items/White Egg.png");
 
   public MapView(GameSession session, TiledMap tiledMap) {
     this.session = session;
@@ -60,7 +62,13 @@ public class MapView {
             case WETFLOORSIGN:
               pickup_texture=wetFloorSignItemTexture;
               break;
-          
+            case EGGLAUNCHER:
+              if (item.getVariant() == 0) {
+                pickup_texture = eggItemTexture;
+              } else {
+                pickup_texture = eggItemTextureWhite;
+              }
+              break;
             default:
               pickup_texture=coffeeItemTexture;
               break;

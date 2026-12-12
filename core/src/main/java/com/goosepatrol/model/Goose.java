@@ -171,7 +171,7 @@ public class Goose implements Feedable {
     if (!canEat()) {
       return false;
     }
-    fullness++;
+    fullness ++;
     if (!isFull()) {
       return false;
     }
@@ -189,9 +189,16 @@ public class Goose implements Feedable {
     isSpinach = true;
   }
 
-  public void feedMax() {
+  public boolean feedMax() {
+    if (!canEat()) {
+      return false;
+    }
     fullness = (GameConfig.GOOSE_FULLNESS*spinachHealthModifier);
     state = State.FLYING_AWAY;
+    if (sound != null) {
+      sound.playSound(sound.gooseFlap1, 1f);
+    }
+    return true;
   }
 
   /** Whether the goose has eaten all the bread it can (FR_FULLNESS). */

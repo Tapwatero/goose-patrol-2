@@ -8,4 +8,5 @@ public enum Items {
   WETFLOORSIGN,
   SAFETYAPP,
   SPINACH,
+  EGGLAUNCHER,
 }

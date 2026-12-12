@@ -51,6 +51,7 @@ public class InputHandler extends InputAdapter {
   public static final int LANYARD_KEY = Input.Keys.NUM_6;
   public static final int WETFLOORSIGN_KEY = Input.Keys.NUM_7;
   public static final int SPINACH_KEY = Input.Keys.NUM_3;
+  public static final int EGG_LAUNCHER_KEY = Input.Keys.NUM_5;
   private final GameSession session;
   private final IntPredicate isHeld;
 
@@ -102,6 +103,9 @@ public class InputHandler extends InputAdapter {
         return true;
       } else if (keycode == SPINACH_KEY) {
         session.useItem(Items.SPINACH);
+        return true;
+      } else if (keycode == EGG_LAUNCHER_KEY) {
+        session.useItem(Items.EGGLAUNCHER);
         return true;
       }
     //}

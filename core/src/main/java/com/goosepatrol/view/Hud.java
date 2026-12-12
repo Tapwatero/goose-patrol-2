@@ -36,6 +36,7 @@ public class Hud {
   private final Texture wetFloorSignItemTexture =  new Texture("items/WetFloorSign.png");
   private final Texture safetyAppItemTexture =  new Texture("items/CampusSafetyApp.png");
   private final Texture spinachItemTexture = new Texture("items/Spinach.png");
+  private final Texture eggItemTexture = new Texture("items/Egg.png");
   private final int itemSize = 16 * INVENTORY_SCALE;
   private final int itemGap = itemSize + INVENTORY_SCALE;
 
@@ -117,6 +118,9 @@ public class Hud {
           font.draw(batch, "7 (x" + session.getInventory().getItemCount(Items.WETFLOORSIGN) + ")", inventoryX + INVENTORY_SCALE + 6*itemGap, inventoryY - INVENTORY_SCALE);
       }
 
+      batch.draw(eggItemTexture, inventoryX + INVENTORY_SCALE + 4*itemGap, inventoryY + INVENTORY_SCALE, itemSize, itemSize);
+      font.draw(batch, "5 (x" + session.getInventory().getItemCount(Items.EGGLAUNCHER) + ")", inventoryX + INVENTORY_SCALE + 4*itemGap, inventoryY - INVENTORY_SCALE);
+
     }
   }
 
@@ -145,6 +149,7 @@ public class Hud {
     breadItemTexture.dispose();
     lanyardItemTexture.dispose();
     spinachItemTexture.dispose();
+    eggItemTexture.dispose();
     shapeRenderer.dispose();
   }
 

@@ -20,11 +20,20 @@ public class ItemPickup {
   private final ZoneTrigger trigger;
   private final Items reward;
   private final String story;
+  private final int variant;
 
-  public ItemPickup(ZoneTrigger trigger, Items reward, String story) {
+  public ItemPickup(ZoneTrigger trigger, Items reward, String story, int variant) {
     this.trigger = trigger;
     this.reward = reward;
     this.story = story;
+    this.variant = variant;
+  }
+
+  public ItemPickup(ZoneTrigger trigger, Items reward, int variant) {
+    this.trigger = trigger;
+    this.reward = reward;
+    this.story = null;
+    this.variant = variant;
   }
 
   /** Makes the run's pickup items from the zones the map names. A zone the map leaves out has no item. */
@@ -45,7 +54,16 @@ public class ItemPickup {
     if (zone != null) {
       ZoneTrigger trigger = new ZoneTrigger(zone.x, zone.y, zone.width, zone.height,
           zone.x + zone.width / 2, zone.y + zone.height / 2);
-      items.add(new ItemPickup(trigger, reward, story));
+      int variant = 0;
+      items.add(new ItemPickup(trigger, reward, story, variant));
+    }
+  }
+
+  public static void addEgg(List<ItemPickup> items, Rectangle zone, Items reward, int variant) {
+    if (zone != null) {
+      ZoneTrigger trigger = new ZoneTrigger(zone.x, zone.y, zone.width, zone.height,
+          zone.x + zone.width / 2, zone.y + zone.height / 2);
+      items.add(new ItemPickup(trigger, reward, variant));
     }
   }
 
@@ -64,5 +82,9 @@ public class ItemPickup {
 
   public ZoneTrigger getTrigger(){
     return trigger;
+  }
+
+  public int getVariant() {
+    return variant;
   }
 }

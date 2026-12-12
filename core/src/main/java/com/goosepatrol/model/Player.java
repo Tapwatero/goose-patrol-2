@@ -24,6 +24,7 @@ public class Player {
 
   private final Vector2 velocity = new Vector2();
   private final Vector2 direction = new Vector2();
+  private float slippyModifier = 1;
   private Facing facing = Facing.DOWN;
 
   // A boost such as the coffee multiplies the top speed by speedBoost for boostSecondsLeft seconds (FR_PICKUP).  
@@ -55,8 +56,11 @@ public class Player {
       topSpeed *= speedBoost;
       boostSecondsLeft -= delta;
     }
-    velocity.x = approach(velocity.x, direction.x * topSpeed, Math.abs(direction.x), delta);
-    velocity.y = approach(velocity.y, direction.y * topSpeed, Math.abs(direction.y), delta);
+    velocity.x = approach(velocity.x, direction.x * topSpeed, Math.abs(direction.x), delta, slippyModifier);
+    velocity.y = approach(velocity.y, direction.y * topSpeed, Math.abs(direction.y), delta, slippyModifier);
+    if (velocity.isZero()) {
+      setSlippyModifier(false);
+    }
     // A blocked move loses speed on that axis only, so the student slides along walls.
     if (body.moveX(velocity.x * delta, map)) {
       velocity.x = 0;
@@ -113,10 +117,10 @@ public class Player {
   /**
    * Moves a speed towards a target speed, by at most one frame's change. Speeding up from standing to full speed
    */
-  static float approach(float speed, float target, float share, float delta) {
+  static float approach(float speed, float target, float share, float delta, float slippyModifier) {
     // Speeding up means the target points the same way as the speed (or the student stands still) and is faster.
     boolean speedingUp = speed * target >= 0 && Math.abs(target) > Math.abs(speed);
-    float rate = speedingUp ? share * ACCELERATION : DECELERATION;
+    float rate = speedingUp ? share * ACCELERATION : DECELERATION * slippyModifier;
     float step = rate * delta; // the most the speed may change in this frame
     if (Math.abs(target - speed) <= step) {
       return target;
@@ -127,6 +131,19 @@ public class Player {
 
   public Rectangle getBounds() {
     return new Rectangle(body.getBounds());
+  }
+
+  public void setSlippyModifier(boolean slippy) {
+    if (slippy) {
+      slippyModifier = GameConfig.EGG_SLIPPINESS_MODIFIER;
+      return;
+    }
+    slippyModifier = 1f;
+    return;
+  }
+
+  public float getSlippyModifier() {
+    return slippyModifier;
   }
 
 

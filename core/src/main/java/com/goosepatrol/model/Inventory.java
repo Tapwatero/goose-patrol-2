@@ -7,6 +7,7 @@ public class Inventory {
     private int signCount;
     private int safetyappCount; //unneeded?
     private int spinachCount;
+    private int eggCount;
 
     public Inventory() {
         this.coffeeCount = 0;
@@ -15,15 +16,17 @@ public class Inventory {
         this.signCount= 0;
         this.safetyappCount = 0;
         this.spinachCount = 0;
+        this.eggCount = 0;
     }
 
     public Inventory(int coffeeCount, int breadCount, int safetyappCount, int spinachCount) {
         this.coffeeCount = coffeeCount;
         this.breadCount = breadCount;
-         this.lanyardCount = 0;
+        this.lanyardCount = 0;
         this.signCount= 0;
         this.safetyappCount = safetyappCount;
         this.spinachCount = spinachCount;
+        this.eggCount = 0;
     }
 
     public void addItem(Items item, int count) {
@@ -45,6 +48,10 @@ public class Inventory {
                 break;
             case SPINACH:
                 spinachCount += count;
+                break;
+            case EGGLAUNCHER:
+                eggCount += count;
+                break;
         }
     }
 
@@ -83,6 +90,12 @@ public class Inventory {
                     return true;
                 }
                 break;
+            case EGGLAUNCHER:
+                if (eggCount > 0) {
+                    eggCount--;
+                    return true;
+                }
+                break;
         }
         return false;
     }
@@ -101,6 +114,8 @@ public class Inventory {
                 return safetyappCount;
             case SPINACH:
                 return spinachCount;
+            case EGGLAUNCHER:
+                return eggCount;
             default:
                 return 0;
         }

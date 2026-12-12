@@ -10,7 +10,8 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.goosepatrol.model.GameConfig;
 import com.goosepatrol.model.GameSession;
-import com.goosepatrol.model.Bread;
+import com.goosepatrol.model.Projectile;
+import com.goosepatrol.model.ProjectileType;
 import com.goosepatrol.model.Facing;
 import com.goosepatrol.model.GooseMan;
 
@@ -31,6 +32,7 @@ public class GooseManView {
   private final Texture idleSheet = new Texture("geese/Goose Man Defeated.png");
   private final Texture breadPicture = new Texture("items/Bread.png");
   private final Texture spinachPicture = new Texture("items/Spinach.png");
+  private final Texture eggPicture = new Texture("items/Egg.png");
   private final Animation<TextureRegion> walk = loop(walkSheet);
   private final Animation<TextureRegion> idle = loop(idleSheet);
   private final ShapeRenderer shapeRenderer = new ShapeRenderer();
@@ -52,13 +54,16 @@ public class GooseManView {
     batch.setProjectionMatrix(cam.combined);
     batch.begin();
     drawGooseMan(batch, gooseMan, playSeconds);
-    for (Bread piece : session.getBread()) {
-      Vector2 middle = piece.getMiddle();
-      drawCentred(batch, breadPicture, middle.x, middle.y);
-    }
-    if (session.getSpinach() != null) {
-      Vector2 middle = session.getSpinach().getMiddle();
-      drawCentred(batch, spinachPicture, middle.x, middle.y);
+    for (Projectile attack : session.getProjectiles()) {
+      Vector2 middle = attack.getMiddle();
+      ProjectileType type = attack.getProjectileType();
+      if (type == ProjectileType.BREAD) {
+        drawCentred(batch, breadPicture, middle.x, middle.y);
+      } else if (type == ProjectileType.SPINACH) {
+        drawCentred(batch, spinachPicture, middle.x, middle.y);
+      } else if (type == ProjectileType.EGG) {
+        drawCentred(batch, eggPicture, middle.x, middle.y);
+      }
     }
     batch.end();
 

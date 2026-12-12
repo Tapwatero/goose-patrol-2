@@ -1,0 +1,115 @@
+package com.goosepatrol.model;
+
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import java.util.List;
+
+/** Throws a projectile by itself at the nearest hungry goose goose or Goose Man in range. */
+public class ProjectileDispenser {
+  /** Seconds until the next bread throw; 0 means ready. */
+  private float secondsToReady;
+  private float dispenseBoostSeconds;
+  private float dispenseBoostFactor;
+  private int throwsWhileGooseManNear;
+
+  /** Throws a bread piece if it is ready and a goose is in range, and returns it, or null (FR_BREAD). */
+  public Projectile update(float delta, Rectangle student, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles) {
+    dispenseBoostSeconds = Math.max(0, dispenseBoostSeconds - delta);
+    secondsToReady = Math.max(0, secondsToReady - delta);
+    if (secondsToReady > 0) {
+        return null;
+    }
+
+    Vector2 from = student.getCenter(new Vector2());
+    Feedable target = pickTarget(from, geese, gooseMan, projectiles, ProjectileType.BREAD);
+
+    if (target == null) {
+      return null;
+    }
+    secondsToReady = GameConfig.BREAD_GAP_SECONDS;
+    if (dispenseBoostSeconds > 0) {
+        secondsToReady /= dispenseBoostFactor;
+    }
+    return new Projectile(from, target, ProjectileType.BREAD);
+  }
+
+    /** Throws a non bread projectile if it is ready and a goose is in range, and returns it, or null. */
+  public Projectile update(Rectangle student, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles, ProjectileType type) {
+    Vector2 from = student.getCenter(new Vector2());
+    Feedable target = pickTarget(from, geese, gooseMan, projectiles, type);
+
+    if (target == null) {
+      return null;
+    }
+    return new Projectile(from, target, type);
+  }
+
+// If the Goose Man is in range and hungry, the last throw of each bread round goes to the nearest hungry goose and
+  // the rest go to him (FR_BOSS). Otherwise the nearest hungry goose gets it. For all other items, always target Goose Man if near.
+  private Feedable pickTarget(Vector2 from, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles, ProjectileType type) {
+    Goose goose = nearestHungryGoose(from, geese, projectiles, type);
+    if (gooseMan == null || !isHungryInRange(from, gooseMan, projectiles)) {
+      return goose;
+    }
+    if (type == ProjectileType.BREAD) {
+        throwsWhileGooseManNear++;
+        boolean gooseTurn = throwsWhileGooseManNear % GameConfig.GOOSE_MAN_ROUND_THROWS == 0;
+        if (gooseTurn && goose != null) {
+            return goose;
+        }
+    }
+    return gooseMan;
+  }
+
+    // The nearest goose in range that can eat and that the projectiles on its way won't fill, or null.
+  private static Goose nearestHungryGoose(Vector2 from, List<Goose> geese, List<Projectile> projectiles, ProjectileType type) {
+    Goose nearest = null;
+    float nearestDistance2 = Float.MAX_VALUE;
+    for (Goose goose : geese) {
+      float distance2 = distance2(from, goose);
+      if (isHungryInRange(from, goose, projectiles) && distance2 < nearestDistance2) {
+        nearest = goose;
+        nearestDistance2 = distance2;
+      }
+    }
+    return nearest;
+  }
+
+  // Whether it can eat, is in range, and won't be filled by the projectiles already on its way.
+  private static boolean isHungryInRange(Vector2 from, Feedable target, List<Projectile> projectiles) {
+    boolean hungry = target.getFullness() + piecesOnTheWay(target, projectiles) < target.getMaxFullness();
+    boolean inRange = distance2(from, target) <= GameConfig.PROJECTILE_RANGE * GameConfig.PROJECTILE_RANGE;
+    return target.canEat() && hungry && inRange;
+  }
+
+    // The squared distance to the middle of its box, which skips the square root.
+  private static float distance2(Vector2 from, Feedable target) {
+    Rectangle box = target.getBounds();
+    return from.dst2(box.x + box.width / 2, box.y + box.height / 2);
+  }
+
+// How many pieces are flying to this target.
+  private static int piecesOnTheWay(Feedable target, List<Projectile> projectiles) {
+    int count = 0;
+    for (Projectile piece : projectiles) {
+      if (piece.getTarget() == target && !piece.isGone()) {
+        if (piece.getProjectileType() == ProjectileType.BREAD) {
+            count++;
+        } else if (piece.getProjectileType() == ProjectileType.EGG) {
+            count += 2;
+        }
+      }
+    }
+    return count;
+  }
+
+  public void dispenseBoost(float factor, float seconds) {
+    dispenseBoostSeconds = seconds;
+    dispenseBoostFactor = factor;
+    secondsToReady /= factor;
+  }
+
+  public float getDispenseBoostSecondsRemaining() {
+    return dispenseBoostSeconds;
+  }
+}

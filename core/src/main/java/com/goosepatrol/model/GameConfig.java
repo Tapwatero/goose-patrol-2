@@ -93,11 +93,11 @@ public final class GameConfig {
   /** Seconds between two pieces of bread (FR_BREAD). */
   public static final float BREAD_GAP_SECONDS = 0.5f;
 
-  /** How fast bread flies, per second (FR_BREAD). */
-  public static final float BREAD_SPEED = 240f;
+  /** How fast projectiles fly, per second (FR_BREAD). */
+  public static final float PROJECTILE_SPEED = 240f;
 
   /** How close a goose must be for the dispenser to throw at it, (FR_BREAD). */
-  public static final float BREAD_RANGE = 200f;
+  public static final float PROJECTILE_RANGE = 200f;
 
   /** How many pieces of bread fill the Goose Man (FR_BOSS). */
   public static final int GOOSE_MAN_FULLNESS = 15;
@@ -114,6 +114,7 @@ public final class GameConfig {
   public static final float WETFLOOR_SLOWMULTIPLIER =0.25f;
 
   public static final float WETFLOOR_RADIUS=100.0f;
+
   /** Controls a multiplier for sound effect volume. Volume must still be specified in calls for relative volume control. */
   public static final float SOUND_MODIFIER = 0.5f;
 
@@ -122,6 +123,15 @@ public final class GameConfig {
 
   /** Controls the multiplier for speed when spinach is used on a feedable */
   public static final float SPINACH_SPEED_MODIFIER = 1.5f;
+
+  /** Controls the size of the area of effect for the Egg Launcher. */
+  public static final float EGG_LAUNCHER_RADIUS = 25f;
+
+  /** Controls the damage the Egg Launcher deals to Goose Man. */
+  public static final int EGG_LAUNCHER_BOSS_DAMAGE = 4;
+
+  /** Controls the slippiness of the cracked eggs from the Egg Launcher. Lower values are more slippy. */
+  public static final float EGG_SLIPPINESS_MODIFIER = 0.1f;
 
   private GameConfig() {
   }
