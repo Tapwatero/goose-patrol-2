@@ -3,6 +3,7 @@ package com.goosepatrol.model;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import java.util.List;
+import java.util.ArrayList;
 
 /** Throws a projectile by itself at the nearest hungry goose goose or Goose Man in range. */
 public class ProjectileDispenser {
@@ -45,9 +46,13 @@ public class ProjectileDispenser {
   }
 
 // If the Goose Man is in range and hungry, the last throw of each bread round goes to the nearest hungry goose and
-  // the rest go to him (FR_BOSS). Otherwise the nearest hungry goose gets it. For all other items, always target Goose Man if near.
+  // the rest go to him (FR_BOSS). Otherwise the nearest hungry goose gets it. For all other items, target the nearest feedable.
   private Feedable pickTarget(Vector2 from, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles, ProjectileType type) {
-    Goose goose = nearestHungryGoose(from, geese, projectiles, type);
+    List<Feedable> gooseList = new ArrayList<>();
+    for (Goose gooseIterate : geese) {
+      gooseList.add(gooseIterate);
+    }
+    Feedable goose = nearestHungryGoose(from, gooseList, projectiles, type);
     if (gooseMan == null || !isHungryInRange(from, gooseMan, projectiles)) {
       return goose;
     }
@@ -58,14 +63,16 @@ public class ProjectileDispenser {
             return goose;
         }
     }
-    return gooseMan;
+    gooseList.add(gooseMan);
+
+    return nearestHungryGoose(from, gooseList, projectiles, type);
   }
 
-    // The nearest goose in range that can eat and that the projectiles on its way won't fill, or null.
-  private static Goose nearestHungryGoose(Vector2 from, List<Goose> geese, List<Projectile> projectiles, ProjectileType type) {
-    Goose nearest = null;
+  // The nearest goose in range or gooseman that can eat and that the projectiles on its way won't fill, or null.
+  private static Feedable nearestHungryGoose(Vector2 from, List<Feedable> geese, List<Projectile> projectiles, ProjectileType type) {
+    Feedable nearest = null;
     float nearestDistance2 = Float.MAX_VALUE;
-    for (Goose goose : geese) {
+    for (Feedable goose : geese) {
       float distance2 = distance2(from, goose);
       if (isHungryInRange(from, goose, projectiles) && distance2 < nearestDistance2) {
         nearest = goose;

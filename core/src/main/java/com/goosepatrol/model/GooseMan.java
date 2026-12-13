@@ -142,6 +142,16 @@ public class GooseMan implements Feedable{
     isSpinach = true;
   }
 
+  /** Shouldn't be called. */
+  public boolean feedMax() {
+    if (state != State.RUNNING) {
+      return false;
+    }
+    fullness = (GameConfig.GOOSE_FULLNESS*spinachHealthModifier);
+    state = State.DEFEATED;
+    return true;
+  }
+
   /** Whether the goose has eaten all the bread it can (FR_FULLNESS). */
   public boolean isFull() {
     return fullness >= (GameConfig.GOOSE_MAN_FULLNESS*spinachHealthModifier);

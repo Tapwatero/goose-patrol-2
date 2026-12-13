@@ -48,9 +48,6 @@ public class GameSession {
   // Ensures footstep sounds are not called every frame
   private float footstepTimer;
 
-  // Prevents the slip sound from playing more than once per application
-  private boolean slipLock;
-
   /** How many geese have been filled this run. */
   private int geeseFed;
   private int itemsUsed;
@@ -283,6 +280,14 @@ public class GameSession {
           if (sound != null) {
             sound.playSound(sound.eggHit1, 1f);
           }
+          if (target != gooseMan && target.feedMax()) {
+            Rectangle box = target.getBounds();
+            int isWhite = 0;
+            if (target.getKind() == GooseKind.WHITE) {
+              isWhite = 1;
+            }
+            ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
+          }
           for (Goose goose : geese) {
             if (Intersector.overlaps(area, goose.getBounds())) {
               if (goose.feedMax()) {
@@ -290,12 +295,6 @@ public class GameSession {
                   sound.playSound(sound.gooseFlap1, 1f);
                 }
                 geeseFed++;
-                Rectangle box = target.getBounds();
-                int isWhite = 0;
-                if (target.getKind() == GooseKind.WHITE) {
-                  isWhite = 1;
-                }
-                ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
               }
             }
           }
@@ -339,15 +338,13 @@ public class GameSession {
   }
 
   private void updateSlippyValue() {
-    if (player.getSlippyModifier() == 1f) {
-      slipLock = false;
-    }
-    for (Circle slippyZone : slippyZones) {
+    for (int i = slippyZones.size() - 1; i > 0; i--) {
+      Circle slippyZone = slippyZones.get(i);
       if (Intersector.overlaps(slippyZone, player.getBounds())) {
         player.setSlippyModifier(true);
-        if (slipLock == false && sound != null && (player.getVelocity().x != 0 || player.getVelocity().y != 0)) {
+        slippyZones.remove(slippyZone);
+        if (sound != null) {
           sound.playSound(sound.eggSlip1, 1f);
-          slipLock = true;
         }
       }
     }
