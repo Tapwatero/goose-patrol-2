@@ -47,13 +47,10 @@ public class Goose implements Feedable {
   private Facing facing = Facing.RIGHT;
   private final GooseKind kind;
 
-  private final SoundSystem sound;
-
   /** Makes a goose standing at a point, facing right. */
-  public Goose(Vector2 centre, GooseKind kind, SoundSystem sound) {
+  public Goose(Vector2 centre, GooseKind kind) {
     body = new MovingBox(centre.x - WIDTH / 2, centre.y - HEIGHT / 2, WIDTH, HEIGHT);
     this.kind = kind;
-    this.sound = sound;
   }
 
   /** Moves the goose one frame. It walks to the target, or flies away from it once full (FR_GOOSE_MOVE). */
@@ -176,9 +173,6 @@ public class Goose implements Feedable {
       return false;
     }
     state = State.FLYING_AWAY;
-    if (sound != null) {
-      sound.playSound(sound.gooseFlap1, 1f);
-    }
     return true;
   }
 
@@ -195,9 +189,6 @@ public class Goose implements Feedable {
     }
     fullness = (GameConfig.GOOSE_FULLNESS*spinachHealthModifier);
     state = State.FLYING_AWAY;
-    if (sound != null) {
-      sound.playSound(sound.gooseFlap1, 1f);
-    }
     return true;
   }
 

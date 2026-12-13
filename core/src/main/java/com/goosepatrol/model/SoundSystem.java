@@ -19,8 +19,26 @@ public class SoundSystem {
     public Sound playerFootstep6;
     public Sound gooseHonk1;
     public Sound gooseFlap1;
+    public Sound gooseHiss1;
+    public Sound gooseHiss2;
+    public Sound gooseHiss3;
+    public Sound gooseHiss4;
+    public Sound itemThrow1;
+    public Sound itemAcquire1;
+    public Sound itemAcquire2;
+    public Sound breadHit1;
+    public Sound coffeeDrink1;
+    public Sound lanyardEquip1;
+    public Sound signPlace1;
+    public Sound appBeep1;
+    public Sound appBeep2;
+    public Sound appBeep3;
+    public Sound spinachHit1;
+    public Sound eggHit1;
+    public Sound eggSlip1;
 
     public ArrayList<Sound> playerFootstep;
+    public ArrayList<Sound> gooseHiss;
 
     //currentlyPlaying will have a copy of whatever the most recently passed track to playMusic() was, allowing pausing and resuming.
     public Music currentlyPlaying;
@@ -40,10 +58,46 @@ public class SoundSystem {
         // Geese sounds
         gooseHonk1 = Gdx.audio.newSound(Gdx.files.internal("sound/goose_honk_1.ogg"));
         gooseFlap1 = Gdx.audio.newSound(Gdx.files.internal("sound/goose_flap_1.ogg"));
+        gooseHiss1 = Gdx.audio.newSound(Gdx.files.internal("sound/goose_hiss_1.ogg"));
+        gooseHiss2 = Gdx.audio.newSound(Gdx.files.internal("sound/goose_hiss_2.ogg"));
+        gooseHiss3 = Gdx.audio.newSound(Gdx.files.internal("sound/goose_hiss_3.ogg"));
+        gooseHiss4 = Gdx.audio.newSound(Gdx.files.internal("sound/goose_hiss_4.ogg"));
+
+        // Shared item sounds
+        itemThrow1 = Gdx.audio.newSound(Gdx.files.internal("sound/item_throw_1.ogg"));
+        itemAcquire1 = Gdx.audio.newSound(Gdx.files.internal("sound/item_acquire_1.ogg"));
+        itemAcquire2 = Gdx.audio.newSound(Gdx.files.internal("sound/item_acquire_2.ogg"));
+
+        // Bread launcher sounds
+        breadHit1 = Gdx.audio.newSound(Gdx.files.internal("sound/bread_hit_1.ogg"));
+
+        // Coffee sounds
+        coffeeDrink1 = Gdx.audio.newSound(Gdx.files.internal("sound/coffee_drink_1.ogg"));
+
+        // Lanyard sounds
+        lanyardEquip1 = Gdx.audio.newSound(Gdx.files.internal("sound/lanyard_equip_1.ogg"));
+
+        // Wet floor sign sounds
+        signPlace1 = Gdx.audio.newSound(Gdx.files.internal("sound/sign_place_1.ogg"));
+
+        // Campus safety app sounds
+        appBeep1 = Gdx.audio.newSound(Gdx.files.internal("sound/app_beep_1.ogg"));
+        appBeep2 = Gdx.audio.newSound(Gdx.files.internal("sound/app_beep_2.ogg"));
+        appBeep3 = Gdx.audio.newSound(Gdx.files.internal("sound/app_beep_3.ogg"));
+
+        // Spinach sounds
+        spinachHit1 = Gdx.audio.newSound(Gdx.files.internal("sound/spinach_hit_1.ogg"));
+
+        // Egg launcher sounds
+        eggHit1 = Gdx.audio.newSound(Gdx.files.internal("sound/egg_hit_1.ogg"));
+        eggSlip1 = Gdx.audio.newSound(Gdx.files.internal("sound/egg_slip_1.ogg"));
 
         // Initialise groups of sounds for randomisation
         playerFootstep = new ArrayList<Sound>(
             Arrays.asList(playerFootstep1, playerFootstep2, playerFootstep3, playerFootstep4, playerFootstep5, playerFootstep6)
+        );
+        gooseHiss = new ArrayList<Sound>(
+            Arrays.asList(gooseHiss1, gooseHiss2, gooseHiss3, gooseHiss4)
         );
 	}
 
@@ -89,5 +143,22 @@ public class SoundSystem {
         playerFootstep6.dispose();
         gooseHonk1.dispose();
         gooseFlap1.dispose();
+        gooseHiss1.dispose();
+        gooseHiss2.dispose();
+        gooseHiss3.dispose();
+        gooseHiss4.dispose();
+        itemThrow1.dispose();
+        itemAcquire1.dispose();
+        itemAcquire2.dispose();
+        breadHit1.dispose();
+        coffeeDrink1.dispose();
+        lanyardEquip1.dispose();
+        signPlace1.dispose();
+        appBeep1.dispose();
+        appBeep2.dispose();
+        appBeep3.dispose();
+        spinachHit1.dispose();
+        eggHit1.dispose();
+        eggSlip1.dispose();
 	}
 }

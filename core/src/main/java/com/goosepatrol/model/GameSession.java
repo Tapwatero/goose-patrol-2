@@ -1,6 +1,7 @@
 package com.goosepatrol.model;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
@@ -43,6 +44,12 @@ public class GameSession {
   // The held movement keys, each -1, 0 or 1, set every frame by the input handler (FR_MOVE).
   private int moveX;
   private int moveY;
+
+  // Ensures footstep sounds are not called every frame
+  private float footstepTimer;
+
+  // Prevents the slip sound from playing more than once per application
+  private boolean slipLock;
 
   /** How many geese have been filled this run. */
   private int geeseFed;
@@ -117,9 +124,7 @@ public class GameSession {
     }
     if (checkInMessageTime > 0) {
       checkInMessageTime -= frame;
-    }
-    else if(safetyApp.getCodeInputActive())
-    {
+    } else if(safetyApp.getCodeInputActive()) {
       safetyApp.checkInFailed(this);
     }
     
@@ -129,6 +134,7 @@ public class GameSession {
     }
     updateSlippyValue();
     player.update(moveX, moveY, frame, map);
+    updateFootsteps();
     updateItemPickups();
     updateHiddenEvents();
     updateGeese(frame);
@@ -147,6 +153,13 @@ public class GameSession {
         inventory.addItem(item.getReward(), 1);
         if (item.getStory() != null) {
           setHudMessage(item.getStory(), 5);
+        }
+        if (sound != null) {
+          if (item.getReward() != Items.EGGLAUNCHER) {
+            sound.playSound(sound.itemAcquire1, 0.75f);
+          } else {
+            sound.playSound(sound.itemAcquire2, 0.2f);
+          }
         }
       }
     }
@@ -168,7 +181,9 @@ public class GameSession {
   private void updateGeese(float frame) {
     Rectangle student = player.getBounds();
     if (spawner != null && !gooseManDefeated) {
-      geese.addAll(spawner.update(frame, student, map, geese));
+      if (geese.addAll(spawner.update(frame, student, map, geese)) && sound != null) {
+        sound.playSound(sound.gooseHonk1, 0.75f);
+      }
     }
     Vector2 target = student.getCenter(new Vector2());
     for (Goose goose : geese) {
@@ -183,6 +198,9 @@ public class GameSession {
         Vector2 gooseCenter = gooseBox.getCenter(new Vector2());
 
         if (gooseCenter.dst(target) < GameConfig.GOOSE_ATTACK_RANGE) {
+          if (sound != null) {
+            sound.playSoundRandom(sound.gooseHiss, 0.5f);
+          }
           if (player.getShield() == 0) {
             float remainingStamina = player.reduceStamina(GameConfig.GOOSE_ATTACK_POWER);
             if (remainingStamina == 0) {
@@ -220,6 +238,9 @@ public class GameSession {
   private void throwBread(float frame) {
     Projectile thrown = dispenser.update(frame, player.getBounds(), geese, gooseMan, projectiles);
     if (thrown != null) {
+      if (sound != null) {
+        sound.playSound(sound.itemThrow1, 0.25f);
+      }
       projectiles.add(thrown);
     }
   }
@@ -230,27 +251,44 @@ public class GameSession {
       Feedable target = attack.getTarget();
       // A full Goose Man is defeated (FR_BOSS), but he isn't a goose fed and lays no egg.
       if (attack.getProjectileType() == ProjectileType.BREAD) {
-        if (attack.update(frame) && target.feed() && target != gooseMan) {
-          geeseFed++;
-          Rectangle box = target.getBounds();
-          int isWhite = 0;
-          if (target.getKind() == GooseKind.WHITE) {
-            isWhite = 1;
+        if (attack.update(frame)) {
+          if (sound != null) {
+            sound.playSound(sound.breadHit1, 0.25f);
           }
-          ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
+          if (target.feed() && target != gooseMan) {
+            if (sound != null) {
+              sound.playSound(sound.gooseFlap1, 1f);
+            }
+            geeseFed++;
+            Rectangle box = target.getBounds();
+            int isWhite = 0;
+            if (target.getKind() == GooseKind.WHITE) {
+              isWhite = 1;
+            }
+            ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
+          }
         }
       } else if (attack.getProjectileType() == ProjectileType.SPINACH) {
         if (attack.update(frame)) {
           target.feedSpinach();
+          if (sound != null) {
+            sound.playSound(sound.spinachHit1, 1f);
+          }
         }
       } else if (attack.getProjectileType() == ProjectileType.EGG) {
         if (attack.update(frame)) {
           Vector2 middle = attack.getMiddle();
           Circle area = new Circle(middle.x, middle.y, GameConfig.EGG_LAUNCHER_RADIUS);
           slippyZones.add(area);
+          if (sound != null) {
+            sound.playSound(sound.eggHit1, 1f);
+          }
           for (Goose goose : geese) {
             if (Intersector.overlaps(area, goose.getBounds())) {
               if (goose.feedMax()) {
+                if (sound != null) {
+                  sound.playSound(sound.gooseFlap1, 1f);
+                }
                 geeseFed++;
                 Rectangle box = target.getBounds();
                 int isWhite = 0;
@@ -283,23 +321,62 @@ public class GameSession {
   
   private void updateSafetyApp(float delta){
     safetyApp.update(delta);
+    boolean inputState = safetyApp.getInputState();
+    boolean victoryState = safetyApp.getVictoryState();
+    boolean failureState = safetyApp.getFailState();
+    if (sound != null) {
+      if (inputState == true) {
+        sound.playSound(sound.appBeep1, 0.5f);
+        safetyApp.setInputState(false);
+      } else if (victoryState == true) {
+        sound.playSound(sound.appBeep2, 0.5f);
+        safetyApp.setVictoryState(false);
+      } else if (failureState == true) {
+        sound.playSound(sound.appBeep3, 0.5f);
+        safetyApp.setFailState(false);
+      }
+    }
   }
 
   private void updateSlippyValue() {
+    if (player.getSlippyModifier() == 1f) {
+      slipLock = false;
+    }
     for (Circle slippyZone : slippyZones) {
       if (Intersector.overlaps(slippyZone, player.getBounds())) {
         player.setSlippyModifier(true);
+        if (slipLock == false && sound != null && (player.getVelocity().x != 0 || player.getVelocity().y != 0)) {
+          sound.playSound(sound.eggSlip1, 1f);
+          slipLock = true;
+        }
       }
     }
   }
 
   /**
    * Sets the direction the player is asking the student to move in (FR_MOVE). The input handler calls this every
-   * frame. 
+   * frame.
    */
   public void setMoveInput(int x, int y) {
     moveX = x;
     moveY = y;
+  }
+
+  /**
+   * Increments the footstepTimer by 1 (2 if boosted) every frame. Once it breaches a certain threshold, a footstep sound plays.
+   * will not play if the player is stationary.
+   */
+  public void updateFootsteps() {
+    Vector2 velocity = player.getVelocity();
+    float x = velocity.x;
+    float y = velocity.y;
+    if (sound != null) {
+      footstepTimer += Gdx.graphics.getDeltaTime()*player.getSpeedBoost();
+    }
+    if ((x != 0 || y != 0) && footstepTimer >= 0.5f && sound != null) {
+      sound.playSoundRandom(sound.playerFootstep, 1.0f);
+      footstepTimer = 0;
+    }
   }
 
   public void useItem(Items item) {
@@ -310,6 +387,9 @@ public class GameSession {
           if (player.getBoostSecondsLeft() == 0) {
             player.boostSpeed(2f, 10f);
             setHudMessage("Drank coffee!\n2x movement speed for 10 seconds!", 5);
+            if (sound != null) {
+              sound.playSound(sound.coffeeDrink1, 1f);
+            }
             itemsUsed++;
           } else {
             // If there is already a boost, return the unused coffee to the inventory
@@ -331,6 +411,9 @@ public class GameSession {
           if (player.getShield() == 0) {
             player.addShield();
             setHudMessage("Protective lanyard equipped!\nGain a second health bar that can't be restored using items!", 5);
+            if (sound != null) {
+              sound.playSound(sound.lanyardEquip1, 0.75f);
+            }
             itemsUsed++;
           } else {
             inventory.addItem(Items.LANYARD, 1);
@@ -344,6 +427,9 @@ public class GameSession {
           placedSign.place(player_pos);
           wetFloorSigns.add(placedSign);
           setHudMessage("Wet floor sign deployed!\nGeese will slow down near it!", 5);
+          if (sound != null) {
+            sound.playSound(sound.signPlace1, 0.75f);
+          }
           itemsUsed++;
           break;
         case SAFETYAPP:
@@ -363,6 +449,9 @@ public class GameSession {
             setHudMessage("There are no geese nearby!", 5);
           } else {
             projectiles.add(spinach);
+            if (sound != null) {
+              sound.playSound(sound.itemThrow1, 1f);
+            }
             setHudMessage("Superpowers whatever goose it hits, but rewards much more points on defeat!", 5);
             itemsUsed++;
           }
@@ -374,6 +463,9 @@ public class GameSession {
             setHudMessage("There are no geese nearby!", 5);
           } else {
             projectiles.add(egg);
+            if (sound != null) {
+              sound.playSound(sound.itemThrow1, 1f);
+            }
             setHudMessage("Eggs do more damage and have an area of effect, but watch out for slippy floors!", 5);
             itemsUsed++;
           }
@@ -398,7 +490,7 @@ public class GameSession {
     }
     state = RunState.ENDED;
   }
-  
+
   public void setHudMessage(String message, double displayTime) {
     announcementMessage = message;
     announcementTime = displayTime;

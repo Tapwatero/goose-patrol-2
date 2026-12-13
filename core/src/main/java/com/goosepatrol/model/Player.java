@@ -55,6 +55,8 @@ public class Player {
     if (boostSecondsLeft > 0) {
       topSpeed *= speedBoost;
       boostSecondsLeft -= delta;
+    } else if (boostSecondsLeft == 0 || boostSecondsLeft < 0) {
+      speedBoost = 1;
     }
     velocity.x = approach(velocity.x, direction.x * topSpeed, Math.abs(direction.x), delta, slippyModifier);
     velocity.y = approach(velocity.y, direction.y * topSpeed, Math.abs(direction.y), delta, slippyModifier);
@@ -77,6 +79,10 @@ public class Player {
 
   public float getBoostSecondsLeft() {
     return Math.max(0, boostSecondsLeft);
+  }
+
+  public float getSpeedBoost() {
+    return speedBoost;
   }
 
   public float reduceStamina(float amount) {
@@ -128,7 +134,6 @@ public class Player {
     return speed + Math.signum(target - speed) * step;
   }
 
-
   public Rectangle getBounds() {
     return new Rectangle(body.getBounds());
   }
@@ -146,16 +151,13 @@ public class Player {
     return slippyModifier;
   }
 
-
   public Vector2 getVelocity() {
     return new Vector2(velocity);
   }
-
   
   public Facing getFacing() {
     return facing;
   }
-
 
   public float getStamina() {
     return stamina;
