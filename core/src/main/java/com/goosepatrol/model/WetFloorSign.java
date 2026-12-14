@@ -3,6 +3,7 @@ package com.goosepatrol.model;
 import com.badlogic.gdx.math.Vector2;
 
 public class WetFloorSign {
+    //template for the entities placed by the floor sign item, actual logic handled in Goose class
     private Vector2 position;
     private float secondsToLive=10.0f;
     public boolean active=true;

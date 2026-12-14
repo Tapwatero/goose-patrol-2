@@ -418,6 +418,7 @@ public class GameSession {
           }
           break;
         case WETFLOORSIGN:
+          //Adds a new wetFloorSign enitity, so adds it to the list of session entities.
           WetFloorSign placedSign = new WetFloorSign();
           Vector2 player_pos=new Vector2();
           player.getBounds().getCenter(player_pos);
@@ -435,6 +436,7 @@ public class GameSession {
             itemsUsed++;
           } else {
             if (!safetyApp.hintActive){
+              //only display the need recharge message if there's no current hint active, as the player will understand the recharge is the problem and not the current use.
               setHudMessage("Eduroam is down, try again later", 5);
             }
           }

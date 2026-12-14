@@ -29,6 +29,7 @@ public class SafetyApp {
     }
 
     public void checkIn(GameSession session){
+        //initate check in minigame, gives a hint to an item location as a reward.
         secondsLeftToRecharge=60.0f;
         if (itemPickups.size()>0){
             codeInputActive=true;
@@ -79,6 +80,7 @@ public class SafetyApp {
     }
 
     private void hintPointer(GameSession session){
+        //draws a line to a randomly selected item that has not been picked up as a reward for the minigame.
         if (itemPickups.size()>0){
             Random rand= new Random();
             hintIndex=rand.nextInt(0,itemPickups.size());
