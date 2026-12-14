@@ -63,7 +63,7 @@ public class Hud {
         font.draw(batch, session.getHudMessage(), 0, height / 2 + MARGIN*10, width, Align.center, false);
       }
       if (session.getCheckInMessageTime() > 0){
-        font.draw(batch, session.getCheckInMessage(), 0, height / 2 + MARGIN*15, width, Align.center, false);
+        font.draw(batch, session.getCheckInMessage(), 0, height / 2 + MARGIN*9, width, Align.center, false);
       }
 
       font.draw(batch, "Geese fed: " + session.getGeeseFed(), MARGIN, height - MARGIN * 3);
