@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Circle;
 import com.goosepatrol.model.GameSession;
 import com.goosepatrol.model.ItemPickup;
 import com.goosepatrol.model.WetFloorSign;
@@ -25,6 +26,7 @@ public class MapView {
   private final Texture wetFloorSignItemTexture =  new Texture("items/WetFloorSign.png");
   private final Texture eggItemTexture = new Texture("items/Egg.png");
   private final Texture eggItemTextureWhite = new Texture("items/White Egg.png");
+  private final Texture eggItemTextureYolk = new Texture("items/EggYolk.png");
 
   public MapView(GameSession session, TiledMap tiledMap) {
     this.session = session;
@@ -34,20 +36,20 @@ public class MapView {
   /**
    * Draws the map. Called in render function of GameScreen.
    */
-  public void draw(OrthographicCamera cam) {
+  public void drawMap(OrthographicCamera cam) {
     constrainCamera(cam);
     mapRenderer.setView(cam);
     mapRenderer.render();
   }
   /**
-   * Draws the item pickup icons on the map. Called in GameScreen render()
+   * Draws item pickup icons, placed items and egg yolks on the map. Called in GameScreen render()
    *
    */
-  public void drawItemPickups(SpriteBatch batch, OrthographicCamera cam) {
+  public void drawItems(SpriteBatch batch, OrthographicCamera cam) {
     batch.setProjectionMatrix(cam.combined);
     batch.begin();
     for (ItemPickup item : session.getItemPickups()) {
-      if (!item.getTrigger().hasBeenMet()){
+      if (!item.getTrigger().hasBeenMet()) {
           Texture pickup_texture;
           switch (item.getReward()) {
             case BREAD:
@@ -74,20 +76,15 @@ public class MapView {
               break;
           }
           drawCentred(batch, pickup_texture, item.getTrigger().getSpawnX(), item.getTrigger().getSpawnY());
-    }
       }
-    batch.end();
-  }
-
-  public void drawPlacedItems(SpriteBatch batch, OrthographicCamera cam){
-    batch.setProjectionMatrix(cam.combined);
-    batch.begin();
+    }
     for (WetFloorSign sign : session.getWetFloorSigns()) {
       drawCentred(batch, wetFloorSignItemTexture, sign.getPosition().x, sign.getPosition().y);
     }
-    
+    for (Circle yolk : session.getYolks()) {
+      drawCentred(batch, eggItemTextureYolk, yolk.x, yolk.y);
+    }
     batch.end();
-   
   }
 
   private static void drawCentred(SpriteBatch batch, Texture picture, float x, float y) {
@@ -114,5 +111,12 @@ public class MapView {
 
   public void dispose() {
     mapRenderer.dispose();
+    coffeeItemTexture.dispose();
+    breadItemTexture.dispose();
+    lanyardItemTexture.dispose();
+    wetFloorSignItemTexture.dispose();
+    eggItemTexture.dispose();
+    eggItemTextureWhite.dispose();
+    eggItemTextureYolk.dispose();
   }
 }

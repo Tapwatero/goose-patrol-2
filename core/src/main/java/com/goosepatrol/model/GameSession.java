@@ -36,7 +36,7 @@ public class GameSession {
   private final List<WetFloorSign> wetFloorSigns = new ArrayList<>();
   private final SafetyApp safetyApp;
   private final List<EventHandler> eventHandler;
-  private final List<Circle> slippyZones = new ArrayList<>();
+  private final List<Circle> yolks = new ArrayList<>();
   private final Random random = new Random();
 
   // Every run opens waiting for the start key (FR_PAUSE).
@@ -286,8 +286,8 @@ public class GameSession {
       } else if (attack.getProjectileType() == ProjectileType.EGG) {
         if (attack.update(frame)) {
           Vector2 middle = attack.getMiddle();
-          Circle area = new Circle(middle.x, middle.y, GameConfig.SLIPPY_ZONE_RADIUS);
-          slippyZones.add(area);
+          Circle area = new Circle(middle.x, middle.y, GameConfig.EGG_YOLK_RADIUS);
+          yolks.add(area);
           if (sound != null) {
             sound.playSound(sound.eggHit1, 1f);
           }
@@ -344,11 +344,11 @@ public class GameSession {
   }
 
   private void updateSlippyValue() {
-    for (int i = slippyZones.size() - 1; i > 0; i--) {
-      Circle slippyZone = slippyZones.get(i);
-      if (Intersector.overlaps(slippyZone, player.getBounds())) {
+    for (int i = yolks.size() - 1; i >= 0; i--) {
+      Circle yolk = yolks.get(i);
+      if (Intersector.overlaps(yolk, player.getBounds())) {
         player.setSlippyModifier(true);
-        slippyZones.remove(slippyZone);
+        yolks.remove(yolk);
         if (sound != null) {
           sound.playSound(sound.eggSlip1, 1f);
         }
@@ -598,10 +598,15 @@ public class GameSession {
     return endCondition;
   }
 
-  public List<WetFloorSign> getWetFloorSigns(){
+  public List<WetFloorSign> getWetFloorSigns() {
     return wetFloorSigns;
   }
-  public SafetyApp getSafetyApp(){
-  return safetyApp;
+
+  public List<Circle> getYolks() {
+    return yolks;
+  }
+
+  public SafetyApp getSafetyApp() {
+    return safetyApp;
   }
 }
