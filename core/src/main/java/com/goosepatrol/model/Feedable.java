@@ -24,4 +24,6 @@ public interface Feedable {
   GooseKind getKind();
 
   Rectangle getBounds();
+
+  int scoreMultiplier();
 }

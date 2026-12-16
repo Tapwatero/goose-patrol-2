@@ -69,6 +69,7 @@ public class Hud {
       font.draw(batch, "Geese fed: " + session.getGeeseFed(), MARGIN, height - MARGIN * 3);
       font.draw(batch, "Items used: " + session.getItemsUsed(), MARGIN, height - MARGIN * 4);
       font.draw(batch, "Events triggered: " + session.getEventsTriggered(), MARGIN, height - MARGIN * 5);
+      font.draw(batch, "Score: " + session.getScore(), MARGIN, height - MARGIN * 6);
 
       // Draw the inventory
       float inventoryX = width/2 - inventoryWidth/2;

@@ -239,4 +239,12 @@ public class Goose implements Feedable {
   public boolean isSpinach() {
     return isSpinach;
   }
+
+  public int scoreMultiplier() {
+    if (isSpinach) {
+      return GameConfig.SPINACH_SCORE_MODIFIER;
+    } else {
+      return 1;
+    }
+  }
 }

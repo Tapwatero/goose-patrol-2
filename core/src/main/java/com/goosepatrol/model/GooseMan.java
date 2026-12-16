@@ -108,20 +108,6 @@ public class GooseMan implements Feedable{
     spot.getCenter(target);
   }
 
-
-  /** Feeds the goose man multiple piece, and returns true if that filled it, so it flies away (FR_FULLNESS). */
-  public boolean feed(int value) {
-    if (state != State.RUNNING) {
-      return false;
-    }
-    fullness += value;
-    if (!isFull()) {
-      return false;
-    }
-    state = State.DEFEATED;
-    return true;
-  }
-
   /** Feeds the goose man one piece, and returns true if that filled it, so it flies away (FR_FULLNESS). */
   public boolean feed() {
     if (state != State.RUNNING) {
@@ -196,6 +182,14 @@ public class GooseMan implements Feedable{
 
   public boolean isSpinach() {
     return isSpinach;
+  }
+
+  public int scoreMultiplier() {
+    if (isSpinach) {
+      return GameConfig.SPINACH_SCORE_MODIFIER;
+    } else {
+      return 1;
+    }
   }
 
   public GooseKind getKind() {
