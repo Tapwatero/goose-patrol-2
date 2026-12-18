@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.3.0](https://github.com/Tapwatero/goose-patrol-2/compare/goosepatrol-v1.2.0...goosepatrol-v1.3.0) (2026-12-18)
+
+
+### Features
+
+* Event Enums & timer events ([3041164](https://github.com/Tapwatero/goose-patrol-2/commit/30411641f4c7728f0bc91c40a2db3f97a0422976))
+* Event Enums & timer events ([97ad4e4](https://github.com/Tapwatero/goose-patrol-2/commit/97ad4e4873ed83d40e33b4d0d4571761fb86d87c))
+* event music ([4306ae9](https://github.com/Tapwatero/goose-patrol-2/commit/4306ae927b7586a39ec85231127ef41f1943a943))
+* save system implemented ([2331d74](https://github.com/Tapwatero/goose-patrol-2/commit/2331d74cd953ffef87e0e7b3cf38bf020ca2d0e8))
+* score system and balance tweaks ([57d6560](https://github.com/Tapwatero/goose-patrol-2/commit/57d65600c49c45e1b092fcbd98952cf77d807fee))
+* show egg yolks on map ([007877a](https://github.com/Tapwatero/goose-patrol-2/commit/007877aeb7e76a3811273cf951bf04ee5bcd3460))
+
+
+### Bug Fixes
+
+* Merging changes to map drawing ([e87564f](https://github.com/Tapwatero/goose-patrol-2/commit/e87564f09d419c4ae806f65449a58810aa042606))
+* safety app hud message height ([68c9a67](https://github.com/Tapwatero/goose-patrol-2/commit/68c9a67ce638903d25beaf4933282d978509e3ad))
+
 ## [1.2.0](https://github.com/Tapwatero/goose-patrol-2/compare/goosepatrol-v1.1.0...goosepatrol-v1.2.0) (2026-12-13)
 
 
