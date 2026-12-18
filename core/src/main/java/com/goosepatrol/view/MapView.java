@@ -1,11 +1,17 @@
 package com.goosepatrol.view;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.scenes.scene2d.utils.ScissorStack;
 import com.badlogic.gdx.math.Circle;
 import com.goosepatrol.model.GameSession;
 import com.goosepatrol.model.ItemPickup;
@@ -92,6 +98,49 @@ public class MapView {
     float width = picture.getWidth() * scale;
     float height = picture.getHeight() * scale;
     batch.draw(picture, x * scale - width / 2, y * scale - height / 2, width, height);
+  }
+
+  public void drawNight(OrthographicCamera camera){
+    //if (session.getNightActive()){
+    //         ShapeRenderer nightRenderer=new ShapeRenderer();
+    //         nightRenderer.setAutoShapeType(true);
+    //         nightRenderer.setProjectionMatrix(camera.combined);
+    //         Gdx.gl.glLineWidth(2);
+    //         Rectangle scissors1=new Rectangle();
+    //         Rectangle clipBounds = new Rectangle(100, 100, 20, 20);
+    //         ScissorStack.calculateScissors(camera, nightRenderer.getTransformMatrix(), clipBounds, scissors1);
+    //         Rectangle scissors2 = new Rectangle();
+    //         clipBounds.set(50f, 50f, 100f, 100f);
+    //         ScissorStack.calculateScissors(camera, nightRenderer.getTransformMatrix(), clipBounds, scissors2);
+
+    //         nightRenderer.begin();
+
+    //         boolean pop1 = ScissorStack.pushScissors(scissors1);
+    //         //boolean pop2 = ScissorStack.pushScissors(scissors2);
+
+    //         nightRenderer.set(ShapeType.Filled);
+    //         nightRenderer.setColor(Color.RED);
+    //         nightRenderer.circle(100, 100, 100);
+    //         nightRenderer.flush();
+
+    //         if (pop1) {
+    //           ScissorStack.popScissors();
+    //         }
+    //         //if (pop2) {
+    //         //  ScissorStack.popScissors();
+    //        // }
+
+    //        nightRenderer.set(ShapeType.Line);
+
+    // /* The rectangular mask. */
+    // nightRenderer.setColor(Color.CYAN);
+    // nightRenderer.rect(100, 100, 200, 200);
+    // nightRenderer.rect(50, 50, 100, 100);
+
+    // /* The masked circle. */
+    // nightRenderer.setColor(Color.GREEN);
+    // nightRenderer.circle(100, 100, 100);
+    //    // }
   }
 
 

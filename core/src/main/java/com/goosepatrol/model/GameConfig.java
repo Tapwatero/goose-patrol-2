@@ -139,6 +139,8 @@ public final class GameConfig {
   /** Controls the size of the slippy zone created by the Egg Launcher. */
   public static final float EGG_YOLK_RADIUS = 10f;
 
+  public static final float NIGHT_DURATION =20.0f;
+
   private GameConfig() {
   }
 }

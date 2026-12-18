@@ -5,6 +5,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -62,6 +63,9 @@ public class GameSession {
   private String checkInMessage;
   private double checkInMessageTime;
 
+  private boolean nightActive=false;
+  private float nightDuration=0.0f;
+
   /** Makes a run with no geese that waits for the start key, for tests. */
   public GameSession(GameClock clock, CampusMap map, Player player) {
     this(clock, map, player, null, null);
@@ -75,7 +79,7 @@ public class GameSession {
     this.spawner = spawner;
     this.sound = sound;
     this.itemPickups = ItemPickup.fromMap(map);
-    this.eventHandler = EventHandler.fromMap(map);
+    this.eventHandler = EventHandler.addEvents(map);
     this.safetyApp=new SafetyApp(this);
   }
 
@@ -143,6 +147,7 @@ public class GameSession {
     updateProjectile(frame);
     updateWetFloorSigns(delta);
     updateSafetyApp(delta);
+    updateNightEvent(delta);
   }
 
   // Gives the item the player walks into with a story.
@@ -171,7 +176,8 @@ public class GameSession {
   private void updateHiddenEvents() {
     Rectangle student = player.getBounds();
     for (EventHandler event : eventHandler) {
-      if (event.check(student)) {
+      //setHudMessage(String.valueOf(clock.getTimeLeft()), 5);
+      if (event.check(student) || event.timeCheck(300-Math.round(clock.getTimeLeft()))) {
           triggerEvent(event.getEventCode());
           setHudMessage(event.getStory(), 5);
           eventsTriggered++;
@@ -383,6 +389,14 @@ public class GameSession {
     }
   }
 
+  public void updateNightEvent(float delta){
+    if(nightDuration>0.0f){
+            nightDuration=Math.max(0,nightDuration-delta);
+    }else if(nightActive){
+      nightActive=false;
+    }
+  }
+
   public void useItem(Items item) {
     if (inventory.useItem(item)) {
       switch (item) {
@@ -488,8 +502,19 @@ public class GameSession {
 
   public void triggerEvent(Events event) {
     switch (event) {
-      case TEMP: //TODO: Delete this once proper events are implemented
-        break; //TODO: Delete this once proper events are implemented
+      case BUS:
+        break;
+      case DUCK_ESCORT:
+        break;
+      case NIGHT:
+        nightActive=true;
+        nightDuration=GameConfig.NIGHT_DURATION;
+        setHudMessage("Night triggered", 5);
+        break;
+      case ICE:
+        break;
+      case AIRSTRIKE:
+        break;
     }
   }
 
@@ -608,5 +633,9 @@ public class GameSession {
 
   public SafetyApp getSafetyApp() {
     return safetyApp;
+  }
+
+  public Boolean getNightActive(){
+    return nightActive;
   }
 }
