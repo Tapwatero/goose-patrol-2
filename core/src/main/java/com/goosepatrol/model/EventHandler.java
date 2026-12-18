@@ -7,23 +7,47 @@ import java.util.List;
 /** A hidden event on the map that gives the student a story message the first time they walk into it. Each one fires once per run. */
 public class EventHandler {
 
+  public static final String ESCORT_ZONE ="duck_escort";
+
+  public static final String BUS_ZONE= "bus_event";
+
   private final ZoneTrigger trigger;
   private final String story;
   private final Events eventCode;
+  private final double triggerTime;
 
   public EventHandler(ZoneTrigger trigger, String story, Events eventCode) {
     this.trigger = trigger;
     this.story = story;
     this.eventCode = eventCode;
+    triggerTime=-1;
+  }
+  public EventHandler(double triggerTime, String story, Events eventCode){
+    this.story = story;
+    this.eventCode = eventCode;
+    this.triggerTime=triggerTime;
+    trigger=null;
   }
 
   /** Makes the run's events from the zones the map names. */
-  public static List<EventHandler> fromMap(CampusMap map) {
+  public static List<EventHandler> addEvents(CampusMap map) {
     List<EventHandler> events = new ArrayList<>();
+    addIfOnMap(events, map.getItemZone(BUS_ZONE), Events.BUS,
+        "The U2 has arrived!");
+    addIfOnMap(events, map.getItemZone(ESCORT_ZONE), Events.DUCK_ESCORT,
+        "A duck has gotten lost! Protect them from the geese as they walk along the lake.");
+    AddTimerEvent(events,5,Events.NIGHT,
+      "It's getting late- Vision reduced until daybreak");
+    AddTimerEvent(events,60,Events.ICE,
+      "Snowfall! Movement is more slippery, but the lake is frozen over");
+    AddTimerEvent(events,120,Events.AIRSTRIKE,
+      "The geese fly overhead- LOOK OUT");
     return events;
   }
 
-  private static void addIfOnMap(List<EventHandler> events, Rectangle zone,  String story, Events eventCode) {
+
+
+  private static void addIfOnMap(List<EventHandler> events, Rectangle zone, Events eventCode, String story) {
     if (zone != null) {
       ZoneTrigger trigger = new ZoneTrigger(zone.x, zone.y, zone.width, zone.height,
           zone.x + zone.width / 2, zone.y + zone.height / 2);
@@ -31,9 +55,23 @@ public class EventHandler {
     }
   }
 
+  private static void AddTimerEvent(List<EventHandler> events, double time, Events eventCode, String story) {
+      events.add(new EventHandler(time, story, eventCode));
+    
+  }
+
   /** Says whether the student has just walked into the zone, which is true only the first time. */
   public boolean check(Rectangle studentBox) {
-    return trigger.isMet(studentBox);
+    if (trigger!=null){
+      return trigger.isMet(studentBox);
+    }
+    else{
+      return false;
+    }
+    
+  }
+  public boolean timeCheck(double time){
+    return (triggerTime==time);
   }
 
   public String getStory() {
@@ -46,5 +84,9 @@ public class EventHandler {
 
   public ZoneTrigger getTrigger(){
     return trigger;
+  }
+
+  public double getTriggerTime(){
+    return triggerTime;
   }
 }

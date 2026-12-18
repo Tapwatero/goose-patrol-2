@@ -133,6 +133,8 @@ public final class GameConfig {
   /** Controls the slippiness of the cracked eggs from the Egg Launcher. Lower values are more slippy. */
   public static final float EGG_SLIPPINESS_MODIFIER = 0.1f;
 
+  public static final float NIGHT_DURATION =20.0f;
+
   private GameConfig() {
   }
 }

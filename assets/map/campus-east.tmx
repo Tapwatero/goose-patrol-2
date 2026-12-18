@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="160" height="90" tilewidth="16" tileheight="16" infinite="0" nextlayerid="14" nextobjectid="182">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="160" height="90" tilewidth="16" tileheight="16" infinite="0" nextlayerid="14" nextobjectid="185">
  <tileset firstgid="1" name="Floor" tilewidth="16" tileheight="16" tilecount="400" columns="20">
   <image source="Tilemap for Floor.png" width="320" height="320"/>
   <tile id="0"/>
@@ -1102,7 +1102,7 @@
    <object id="128" x="780" y="721.5" width="20" height="6"/>
   </objectgroup>
   <objectgroup color="#ff2d55" id="10" name="Deep water">
-   <object id="131" x="160" y="1072" width="2240" height="192"/>
+   <object id="131" x="181" y="1072" width="2240" height="192"/>
    <object id="132" x="176" y="1056" width="2224" height="16"/>
    <object id="133" x="192" y="1040" width="800" height="16"/>
    <object id="134" x="1584" y="1040" width="800" height="16"/>
@@ -1163,5 +1163,8 @@
   <object id="181" name="wet-floor-sign" x="2057.1" y="174.52" width="96" height="32"/>
   <object id="130" name="fire-drill" x="624" y="928" width="96" height="32"/>
  </objectgroup>
- <objectgroup id="13" name="Events"/>
+ <objectgroup id="13" name="Events">
+  <object id="183" name="duck_escort" x="130" y="1299" width="96" height="142"/>
+  <object id="184" name="bus_event" x="321" y="160" width="157" height="160"/>
+ </objectgroup>
 </map>

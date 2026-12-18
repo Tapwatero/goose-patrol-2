@@ -71,6 +71,7 @@ public class GameScreen extends ScreenAdapter {
     worldViewport.apply();
 
     mapView.draw(camera);
+    mapView.drawNight(camera);
     mapView.drawItemPickups(batch, camera);
     mapView.drawPlacedItems(batch, camera);
     gooseManView.draw(batch, camera);
