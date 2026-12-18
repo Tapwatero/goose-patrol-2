@@ -49,7 +49,7 @@ public class Hud {
   }
 
   /**
-   * Draws the HUD. Call draw between batch.begin() and  batch.end().
+   * Draws the HUD. Call draw between batch.begin() and batch.end().
    */
   public void draw(SpriteBatch batch, float width, float height) {
     // Display generic message based on current state
@@ -166,9 +166,9 @@ public class Hud {
    * Returns the start prompt or the paused message for a state (FR_PAUSE)..
   
    */
-  static String messageFor(RunState state) {
+  private String messageFor(RunState state) {
     return switch (state) {
-      case READY -> "Move with WASD or the arrow keys.\nUse items by pressing the number keys (e.g. 1, 2)\nP pauses the game.\nPress SPACE to start.";
+      case READY -> "Move with WASD or the arrow keys.\nUse items by pressing the number keys (e.g. 1, 2)\nP pauses the game.\nInput a name and then press SPACE to start.\n\nName: " + session.getName();
       case PAUSED -> "Paused. Press P to carry on.";
       default -> "";
     };

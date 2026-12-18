@@ -30,6 +30,8 @@ class InputHandlerTest {
     CampusMap openGround = new CampusMap(1000, 1000, List.of(), new Vector2(500, 500));
     session = new GameSession(new GameClock(300), openGround, new Player(openGround.getStudentStart()));
     keys = new InputHandler(session, held::contains);
+    //Name is required for run to start so the test name is "A" for simplicity
+    keys.keyDown(Input.Keys.A);
   }
 
   @Test

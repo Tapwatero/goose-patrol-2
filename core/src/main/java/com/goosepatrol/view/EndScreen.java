@@ -31,14 +31,24 @@ public class EndScreen extends ScreenAdapter {
 
   @Override
   public void render(float delta) {
+    String firstname = session.getTopFive().get(0).get(0);
+    String firstscore = session.getTopFive().get(0).get(1);
+    String secondname = session.getTopFive().get(1).get(0);
+    String secondscore = session.getTopFive().get(1).get(1);
+    String thirdname = session.getTopFive().get(2).get(0);
+    String thirdscore = session.getTopFive().get(2).get(1);
+    String fourthname = session.getTopFive().get(3).get(0);
+    String fourthscore = session.getTopFive().get(3).get(1);
+    String fifthname = session.getTopFive().get(4).get(0);
+    String fifthscore = session.getTopFive().get(4).get(1);
     ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
     viewport.apply();
     batch.setProjectionMatrix(viewport.getCamera().combined);
     batch.begin();
-    font.draw(batch, getEndMessage(session.getEndCondition()),
-        0, viewport.getWorldHeight() / 2, viewport.getWorldWidth(), Align.center, false);
-    font.draw(batch, "Items used: " + session.getItemsUsed()+ "\nEvents triggered: " + session.getEventsTriggered() + "\n Score: " + session.getScore(),
-        0, viewport.getWorldHeight() * .25f, viewport.getWorldWidth(), Align.center, false);
+    font.draw(batch, getEndMessage(session.getEndCondition()) + "\n\n\n\nItems used: " + session.getItemsUsed()+ "\nEvents triggered: " + 
+        session.getEventsTriggered() + "\n Score: " + session.getScore() + "\n\n\n\n" + firstname + " - " + firstscore + "\n" + secondname + " - " + 
+        secondscore + "\n" + thirdname + " - " + thirdscore + "\n" + fourthname + " - " + fourthscore + "\n" + fifthname + " - " + fifthscore, 0, 
+        viewport.getWorldHeight() - (viewport.getWorldHeight()/4), viewport.getWorldWidth(), Align.center, false);
     batch.end();
   }
 

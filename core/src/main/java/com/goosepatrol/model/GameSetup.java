@@ -19,6 +19,6 @@ public final class GameSetup {
     SoundSystem sound = new SoundSystem();
     sound.create();
     return new GameSession(new GameClock(GameConfig.RUN_SECONDS), map, new Player(map.getStudentStart()),
-        new GooseSpawner(new Random()), sound);
+        new GooseSpawner(new Random()), sound, new SaveManager());
   }
 }

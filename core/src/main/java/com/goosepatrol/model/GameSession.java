@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Vector2;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -19,7 +20,8 @@ public class GameSession {
   private final GameClock clock;
   private final CampusMap map;
   private final Player player;
-  public final SoundSystem sound;
+  private final SoundSystem sound;
+  private final SaveManager save;
 
   private final Inventory inventory = new Inventory(3, 3, 1, 1);
 
@@ -57,6 +59,9 @@ public class GameSession {
   private int eventsTriggered;
   private int score;
 
+  //Given before session starts
+  private String name = "";
+
   private String announcementMessage;
   private double announcementTime;
 
@@ -66,18 +71,51 @@ public class GameSession {
   private boolean nightActive=false;
   private float nightDuration=0.0f;
 
+  // Local achievements (They are duplicated so as to prevent overwriting true achievements when not achieved in the current run)
+  private boolean untouchable = false; //TODO: Implement
+  private boolean eggsinonebasket = false; //TODO: Implement
+  private boolean tourofcampus = false; //TODO: Implement
+  private boolean bestthingsince = false; //TODO: Implement
+  private boolean sittingducks = false; //TODO: Implement
+  private boolean goodforthegoose = false; //TODO: Implement
+  private boolean goodforthegander = false; //TODO: Implement
+  private boolean scrambledeggs = false; //TODO: Implement
+  private boolean devilledeggs = false; //TODO: Implement
+  private boolean bornandbread = false; //TODO: Implement
+  private boolean sliphazard = false; //TODO: Implement
+  private boolean resourceful = false; //TODO: Implement
+  private boolean eventful = false; //TODO: Implement
+  private boolean thebeautyofit = false; //TODO: Implement
+  private boolean genevasuggestion = false; //TODO: Implement
+  private boolean projecthailmary = false; //TODO: Implement
+  private boolean arrhythmiaaddict = false; //TODO: Implement
+  private boolean popeye = false; //TODO: Implement
+  private boolean anatidaephobia = false; //TODO: Implement
+  private boolean lethargic = false; //TODO: Implement
+  private boolean duckandcover = false; //TODO: Implement
+  private boolean beentherebuddy = false; //TODO: Implement
+  private boolean elusivetarget = false; //TODO: Implement
+  private boolean havingagander = false; //TODO: Implement
+  private boolean martyr = false; //TODO: Implement
+  private boolean bachelor = false; //TODO: Implement
+  private boolean master = false; //TODO: Implement
+  private boolean doctor = false; //TODO: Implement
+
+  private List<List<String>> top5;
+
   /** Makes a run with no geese that waits for the start key, for tests. */
   public GameSession(GameClock clock, CampusMap map, Player player) {
-    this(clock, map, player, null, null);
+    this(clock, map, player, null, null, null);
   }
 
   /** Makes a run that waits for the start key. The game builds runs with GameSetup#newSession(CampusMap). */
-  public GameSession(GameClock clock, CampusMap map, Player player, GooseSpawner spawner, SoundSystem sound) {
+  public GameSession(GameClock clock, CampusMap map, Player player, GooseSpawner spawner, SoundSystem sound, SaveManager save) {
     this.clock = clock;
     this.map = map;
     this.player = player;
     this.spawner = spawner;
     this.sound = sound;
+    this.save = save;
     this.itemPickups = ItemPickup.fromMap(map);
     this.eventHandler = EventHandler.addEvents(map);
     this.safetyApp=new SafetyApp(this);
@@ -543,6 +581,14 @@ public class GameSession {
     if (sound != null) {
       sound.pauseMusic();
     }
+    List<Boolean> local = new ArrayList<Boolean>(Arrays.asList(untouchable, eggsinonebasket, tourofcampus, bestthingsince, sittingducks, 
+        goodforthegoose, goodforthegander, scrambledeggs, devilledeggs, bornandbread, sliphazard, resourceful, eventful, thebeautyofit, genevasuggestion, 
+        projecthailmary, arrhythmiaaddict, popeye, anatidaephobia, lethargic, duckandcover, beentherebuddy, elusivetarget, havingagander, martyr, bachelor, 
+        master, doctor));
+    if (save != null) {
+      save.saveScore(local, name, Integer.toString(score));
+      top5 = save.retrieveScore();
+    }
     state = RunState.ENDED;
   }
 
@@ -558,6 +604,7 @@ public class GameSession {
   public double getHudMessageTime() {
     return announcementTime;
   }
+
   public void setCheckInMessage(String message, double displayTime) {
     checkInMessage = message;
     checkInMessageTime = displayTime;
@@ -655,7 +702,25 @@ public class GameSession {
     return safetyApp;
   }
 
-  public Boolean getNightActive(){
+  public Boolean getNightActive() {
     return nightActive;
+  }
+
+  public List<List<String>> getTopFive() {
+    return top5;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public void addNameLetter(char letter) {
+    name += letter;
+  }
+
+  public void removeNameLetter() {
+    if (name != "") {
+      name = name.substring(0, name.length() - 1);
+    }
   }
 }
