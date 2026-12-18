@@ -9,6 +9,7 @@ import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 /**
  * One run of the game, from the start prompt to the end screen.
@@ -36,7 +37,8 @@ public class GameSession {
   private final List<WetFloorSign> wetFloorSigns = new ArrayList<>();
   private final SafetyApp safetyApp;
   private final List<EventHandler> eventHandler;
-  private final List<Circle> slippyZones = new ArrayList<>();
+  private final List<Circle> yolks = new ArrayList<>();
+  private final Random random = new Random();
 
   // Every run opens waiting for the start key (FR_PAUSE).
   private RunState state = RunState.READY;
@@ -53,6 +55,7 @@ public class GameSession {
   private int geeseFed;
   private int itemsUsed;
   private int eventsTriggered;
+  private int score;
 
   private String announcementMessage;
   private double announcementTime;
@@ -159,8 +162,10 @@ public class GameSession {
         if (sound != null) {
           if (item.getReward() != Items.EGGLAUNCHER) {
             sound.playSound(sound.itemAcquire1, 0.75f);
+            score += 100;
           } else {
             sound.playSound(sound.itemAcquire2, 0.2f);
+            score += 100;
           }
         }
       }
@@ -233,6 +238,8 @@ public class GameSession {
 
     if (gooseMan.getState() == GooseMan.State.DEFEATED) {
       gooseManDefeated = true;
+      score += 10000*gooseMan.scoreMultiplier();
+      score += ((int) clock.getTimeLeft()) * 500;
       endGame(EndCondition.VICTORY); // TODO: don't end immediately, add a delay or an escape sequence (collect golden egg?)
     }
   }
@@ -263,12 +270,15 @@ public class GameSession {
               sound.playSound(sound.gooseFlap1, 1f);
             }
             geeseFed++;
+            score += 100*target.scoreMultiplier();
             Rectangle box = target.getBounds();
             int isWhite = 0;
             if (target.getKind() == GooseKind.WHITE) {
               isWhite = 1;
             }
-            ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
+            if (random.nextFloat() < GameConfig.EGG_SPAWN_CHANCE) {
+              ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
+            }
           }
         }
       } else if (attack.getProjectileType() == ProjectileType.SPINACH) {
@@ -277,35 +287,29 @@ public class GameSession {
           if (sound != null) {
             sound.playSound(sound.spinachHit1, 1f);
           }
+          score += 1000;
         }
       } else if (attack.getProjectileType() == ProjectileType.EGG) {
         if (attack.update(frame)) {
           Vector2 middle = attack.getMiddle();
-          Circle area = new Circle(middle.x, middle.y, GameConfig.EGG_LAUNCHER_RADIUS);
-          slippyZones.add(area);
+          Circle area = new Circle(middle.x, middle.y, GameConfig.EGG_YOLK_RADIUS);
+          yolks.add(area);
           if (sound != null) {
             sound.playSound(sound.eggHit1, 1f);
           }
-          if (target != gooseMan && target.feedMax()) {
-            Rectangle box = target.getBounds();
-            int isWhite = 0;
-            if (target.getKind() == GooseKind.WHITE) {
-              isWhite = 1;
-            }
-            ItemPickup.addEgg(itemPickups, box, Items.EGGLAUNCHER, isWhite);
-          }
           for (Goose goose : geese) {
             if (Intersector.overlaps(area, goose.getBounds())) {
-              if (goose.feedMax()) {
+              if (goose.feed()) {
                 if (sound != null) {
                   sound.playSound(sound.gooseFlap1, 1f);
                 }
                 geeseFed++;
+                score += 100*target.scoreMultiplier();
               }
             }
           }
           if (gooseMan != null && Intersector.overlaps(area, gooseMan.getBounds())) {
-            gooseMan.feed(GameConfig.EGG_LAUNCHER_BOSS_DAMAGE);
+            gooseMan.feed();
           }
         }
       }
@@ -335,23 +339,26 @@ public class GameSession {
         safetyApp.setInputState(false);
       } else if (victoryState == true) {
         sound.playSound(sound.appBeep2, 0.5f);
+        score += 100;
         safetyApp.setVictoryState(false);
       } else if (failureState == true) {
         sound.playSound(sound.appBeep3, 0.5f);
+        score -= 100;
         safetyApp.setFailState(false);
       }
     }
   }
 
   private void updateSlippyValue() {
-    for (int i = slippyZones.size() - 1; i > 0; i--) {
-      Circle slippyZone = slippyZones.get(i);
-      if (Intersector.overlaps(slippyZone, player.getBounds())) {
+    for (int i = yolks.size() - 1; i >= 0; i--) {
+      Circle yolk = yolks.get(i);
+      if (Intersector.overlaps(yolk, player.getBounds())) {
         player.setSlippyModifier(true);
-        slippyZones.remove(slippyZone);
+        yolks.remove(yolk);
         if (sound != null) {
           sound.playSound(sound.eggSlip1, 1f);
         }
+        score -= 100;
       }
     }
   }
@@ -402,6 +409,7 @@ public class GameSession {
               sound.playSound(sound.coffeeDrink1, 1f);
             }
             itemsUsed++;
+            score+=1000;
           } else {
             // If there is already a boost, return the unused coffee to the inventory
             inventory.addItem(Items.COFFEE, 1);
@@ -413,6 +421,7 @@ public class GameSession {
             dispenser.dispenseBoost(2f, 10f);
             setHudMessage("Bread dispenser boost!\n2x dispense rate for 10 seconds!", 5);
             itemsUsed++;
+            score+=1000;
           } else {
             // If there is already a boost, return the unused bread to the inventory
             inventory.addItem(Items.BREAD, 1);
@@ -421,14 +430,15 @@ public class GameSession {
         case LANYARD:
           if (player.getShield() == 0) {
             player.addShield();
-            setHudMessage("Protective lanyard equipped!\nGain a second health bar that can't be restored using items!", 5);
+            setHudMessage("Lanyard equipped!\nGain a second health bar!", 5);
             if (sound != null) {
               sound.playSound(sound.lanyardEquip1, 0.75f);
             }
             itemsUsed++;
+            score+=1000;
           } else {
             inventory.addItem(Items.LANYARD, 1);
-            setHudMessage("You can only add wear one lanyard at a time!", 5);
+            setHudMessage("You can only wear one lanyard at a time!", 5);
           }
           break;
         case WETFLOORSIGN:
@@ -443,6 +453,7 @@ public class GameSession {
             sound.playSound(sound.signPlace1, 0.75f);
           }
           itemsUsed++;
+          score+=1000;
           break;
         case SAFETYAPP:
           if (safetyApp.secondsLeftToRecharge() <= 0) {
@@ -451,7 +462,7 @@ public class GameSession {
           } else {
             if (!safetyApp.hintActive){
               //only display the need recharge message if there's no current hint active, as the player will understand the recharge is the problem and not the current use.
-              setHudMessage("Eduroam is down, try again later", 5);
+              setHudMessage("Eduroam is down, try again later!", 5);
             }
           }
           break;
@@ -465,7 +476,7 @@ public class GameSession {
             if (sound != null) {
               sound.playSound(sound.itemThrow1, 1f);
             }
-            setHudMessage("Superpowers whatever goose it hits, but rewards much more points on defeat!", 5);
+            setHudMessage("Doubles a goose's health and speed, but rewards x4 points on defeat!", 5);
             itemsUsed++;
           }
           break;
@@ -479,7 +490,7 @@ public class GameSession {
             if (sound != null) {
               sound.playSound(sound.itemThrow1, 1f);
             }
-            setHudMessage("Eggs do more damage and have an area of effect, but watch out for slippy floors!", 5);
+            setHudMessage("Eggs attack an area, but watch out for slippy floors!", 5);
             itemsUsed++;
           }
           break;
@@ -543,27 +554,22 @@ public class GameSession {
   public int getMoveX() {
     return moveX;
   }
-
  
   public int getMoveY() {
     return moveY;
   }
 
-
   public RunState getState() {
     return state;
   }
-
 
   public double getTimeLeft() {
     return clock.getTimeLeft();
   }
 
-
   public Player getPlayer() {
     return player;
   }
-
 
   public CampusMap getMap() {
     return map;
@@ -601,6 +607,10 @@ public class GameSession {
     return eventsTriggered;
   }
 
+  public int getScore() {
+    return score;
+  }
+
   public Inventory getInventory() {
     return inventory;
   }
@@ -613,12 +623,16 @@ public class GameSession {
     return endCondition;
   }
 
-  public List<WetFloorSign> getWetFloorSigns(){
+  public List<WetFloorSign> getWetFloorSigns() {
     return wetFloorSigns;
   }
 
-  public SafetyApp getSafetyApp(){
-  return safetyApp;
+  public List<Circle> getYolks() {
+    return yolks;
+  }
+
+  public SafetyApp getSafetyApp() {
+    return safetyApp;
   }
 
   public Boolean getNightActive(){

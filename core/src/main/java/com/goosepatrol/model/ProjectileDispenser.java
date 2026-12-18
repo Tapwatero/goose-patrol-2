@@ -100,10 +100,8 @@ public class ProjectileDispenser {
     int count = 0;
     for (Projectile piece : projectiles) {
       if (piece.getTarget() == target && !piece.isGone()) {
-        if (piece.getProjectileType() == ProjectileType.BREAD) {
+        if (piece.getProjectileType() == ProjectileType.BREAD || piece.getProjectileType() == ProjectileType.EGG) {
             count++;
-        } else if (piece.getProjectileType() == ProjectileType.EGG) {
-            count += 2;
         }
       }
     }

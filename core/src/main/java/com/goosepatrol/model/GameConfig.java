@@ -38,8 +38,11 @@ public final class GameConfig {
   /** The constant velocity the geese will approach the player. (FR_GOOSE_MOVE)*/
   public static final float GOOSE_VELOCITY = 100f;
 
-   /** The chance a new goose is white*/
+  /** The chance a new goose is white*/
   public static final float WHITE_GOOSE_CHANCE = 0.25f;
+
+  /** The chance a defeated goose spawns an egg to pick up */
+  public static final float EGG_SPAWN_CHANCE = 0.5f;
 
   /** How many pieces of bread fill a goose (FR_FULLNESS). */
   public static final int GOOSE_FULLNESS = 2;
@@ -124,14 +127,17 @@ public final class GameConfig {
   /** Controls the multiplier for speed when spinach is used on a feedable */
   public static final float SPINACH_SPEED_MODIFIER = 1.5f;
 
-  /** Controls the size of the area of effect for the Egg Launcher. */
-  public static final float EGG_LAUNCHER_RADIUS = 25f;
+  /** Controls the multiplier for score when spinach is used on a feedable. Int only to prevent decimal scores. */
+  public static final int SPINACH_SCORE_MODIFIER = 4;
 
-  /** Controls the damage the Egg Launcher deals to Goose Man. */
-  public static final int EGG_LAUNCHER_BOSS_DAMAGE = 4;
+  /** Controls the size of the area of effect for the Egg Launcher. */
+  public static final float EGG_LAUNCHER_RADIUS = 50f;
 
   /** Controls the slippiness of the cracked eggs from the Egg Launcher. Lower values are more slippy. */
-  public static final float EGG_SLIPPINESS_MODIFIER = 0.1f;
+  public static final float EGG_SLIPPINESS_MODIFIER = 0.125f;
+
+  /** Controls the size of the slippy zone created by the Egg Launcher. */
+  public static final float EGG_YOLK_RADIUS = 10f;
 
   public static final float NIGHT_DURATION =20.0f;
 
