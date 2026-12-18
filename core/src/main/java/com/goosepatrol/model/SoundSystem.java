@@ -9,7 +9,23 @@ import com.badlogic.gdx.audio.Sound;
 
 //ALWAYS check if sound system is null before calling music/sound effects. Tests will fail otherwise.
 public class SoundSystem {
+
+    /** All songs. Allows for easy loading/unloading later.*/
+    public enum Songs {
+        DEFAULT,
+        BUS,
+        NIGHT,
+        RESCUE,
+        SNOW,
+        STRIKE,
+    }
+
     public Music music_default;
+    public Music music_bus;
+    public Music music_night;
+    public Music music_rescue;
+    public Music music_snow;
+    public Music music_strike;
 
     public Sound playerFootstep1;
     public Sound playerFootstep2;
@@ -45,7 +61,13 @@ public class SoundSystem {
 
     //Initialises all sounds before they can be called. Any sounds added must be included here and defined as a variable above.
     public void create() {
+        // All music. Non-default tracks are called during events, so they are only loaded when needed.
         music_default = Gdx.audio.newMusic(Gdx.files.internal("sound/music/default.ogg"));
+        music_bus = null;
+        music_night = null;
+        music_rescue = null;
+        music_snow = null;
+        music_strike = null;
 
         // Player sounds
         playerFootstep1 = Gdx.audio.newSound(Gdx.files.internal("sound/player_footstep_1.ogg"));
@@ -113,11 +135,12 @@ public class SoundSystem {
     }
 
     //Volume will automatically be set to the default in GameConfig. As all music is standardised volume wise, per track tweaking is not needed.
-    public void playMusic(Music music) {
-        music.play();
-        currentlyPlaying = music;
-        music.setLooping(true);
-        music.setVolume(GameConfig.MUSIC_VOLUME);
+    //Only plays the default track, as logic for event tracks are handled elsewhere
+    public void playMusic() {
+        music_default.play();
+        currentlyPlaying = music_default;
+        music_default.setLooping(true);
+        music_default.setVolume(GameConfig.MUSIC_VOLUME);
     }
 
     public void pauseMusic() {
@@ -129,6 +152,86 @@ public class SoundSystem {
     public void resumeMusic() {
         if (currentlyPlaying != null) {
             currentlyPlaying.play();
+        }
+    }
+
+    public void switchMusic(Songs song) {
+        loadEventMusic(song);
+        float position;
+        Music music;
+        switch(song) {
+            case BUS:
+                music = music_bus;
+                break;
+            case NIGHT:
+                music = music_night;
+                break;
+            case RESCUE:
+                music = music_rescue;
+                break;
+            case SNOW:
+                music = music_snow;
+                break;
+            case STRIKE:
+                music = music_strike;
+                break;
+            default:
+                music = music_default;
+                break;
+        }
+        position = currentlyPlaying.getPosition();
+        currentlyPlaying.pause();
+        while (music == null) {
+            continue;
+        }
+        music.play();
+        music.setPosition(position);
+        currentlyPlaying = music;
+        music.setLooping(true);
+        music.setVolume(GameConfig.MUSIC_VOLUME);  
+    }
+
+    public void disposeEventMusic(Songs song) {
+        switch(song) {
+            case BUS:
+                music_bus.dispose();
+                break;
+            case NIGHT:
+                music_night.dispose();
+                break;
+            case RESCUE:
+                music_rescue.dispose();
+                break;
+            case SNOW:
+                music_snow.dispose();
+                break;
+            case STRIKE:
+                music_strike.dispose();
+                break;
+            default:
+                break;
+        }
+    }
+
+    public void loadEventMusic(Songs song) {
+        switch(song) {
+            case BUS:
+                music_bus = Gdx.audio.newMusic(Gdx.files.internal("sound/music/bus.ogg"));
+                break;
+            case NIGHT:
+                music_night = Gdx.audio.newMusic(Gdx.files.internal("sound/music/night.ogg"));
+                break;
+            case RESCUE:
+                music_rescue = Gdx.audio.newMusic(Gdx.files.internal("sound/music/rescue.ogg"));
+                break;
+            case SNOW:
+                music_snow = Gdx.audio.newMusic(Gdx.files.internal("sound/music/snow.ogg"));
+                break;
+            case STRIKE:
+                music_strike = Gdx.audio.newMusic(Gdx.files.internal("sound/music/strike.ogg"));
+                break;
+            default:
+                break;
         }
     }
 

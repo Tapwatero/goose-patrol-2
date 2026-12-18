@@ -15,18 +15,21 @@ public class EventHandler {
   private final String story;
   private final Events eventCode;
   private final double triggerTime;
+  private boolean triggered;
 
   public EventHandler(ZoneTrigger trigger, String story, Events eventCode) {
     this.trigger = trigger;
     this.story = story;
     this.eventCode = eventCode;
-    triggerTime=-1;
+    this.triggerTime =-1;
+    this.triggered =  false;
   }
-  public EventHandler(double triggerTime, String story, Events eventCode){
+  public EventHandler(double triggerTime, String story, Events eventCode) {
     this.story = story;
     this.eventCode = eventCode;
     this.triggerTime=triggerTime;
-    trigger=null;
+    this.trigger=null;
+    this.triggered = false;
   }
 
   /** Makes the run's events from the zones the map names. */
@@ -82,11 +85,19 @@ public class EventHandler {
     return eventCode;
   }
 
-  public ZoneTrigger getTrigger(){
+  public ZoneTrigger getTrigger() {
     return trigger;
   }
 
-  public double getTriggerTime(){
+  public double getTriggerTime() {
     return triggerTime;
+  }
+
+  public boolean getTriggered() {
+    return triggered;
+  }
+
+  public void setTriggered(boolean trig) {
+    this.triggered = trig;
   }
 }

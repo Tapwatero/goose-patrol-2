@@ -89,7 +89,7 @@ public class GameSession {
   public void start() {
     if (state == RunState.READY) {
       if (sound != null) {
-        sound.playMusic(sound.music_default);
+        sound.playMusic();
       }
       state = RunState.PLAYING;
     }
@@ -177,7 +177,8 @@ public class GameSession {
     Rectangle student = player.getBounds();
     for (EventHandler event : eventHandler) {
       //setHudMessage(String.valueOf(clock.getTimeLeft()), 5);
-      if (event.check(student) || event.timeCheck(300-Math.round(clock.getTimeLeft()))) {
+      if ((event.check(student) || event.timeCheck(300-Math.round(clock.getTimeLeft()))) && event.getTriggered() == false) {
+          event.setTriggered(true);
           triggerEvent(event.getEventCode());
           setHudMessage(event.getStory(), 5);
           eventsTriggered++;
@@ -390,10 +391,14 @@ public class GameSession {
   }
 
   public void updateNightEvent(float delta){
-    if(nightDuration>0.0f){
+    if (nightDuration>0.0f) {
             nightDuration=Math.max(0,nightDuration-delta);
-    }else if(nightActive){
+    } else if (nightActive) {
       nightActive=false;
+      if (sound!= null) {
+        sound.switchMusic(SoundSystem.Songs.DEFAULT);
+        sound.disposeEventMusic(SoundSystem.Songs.NIGHT);
+      }
     }
   }
 
@@ -503,17 +508,32 @@ public class GameSession {
   public void triggerEvent(Events event) {
     switch (event) {
       case BUS:
+        if (sound != null) {
+          sound.switchMusic(SoundSystem.Songs.BUS);
+        }
         break;
       case DUCK_ESCORT:
+        if (sound != null) {
+          sound.switchMusic(SoundSystem.Songs.RESCUE);
+        }
         break;
       case NIGHT:
+        if (sound != null) {
+          sound.switchMusic(SoundSystem.Songs.NIGHT);
+        }
         nightActive=true;
         nightDuration=GameConfig.NIGHT_DURATION;
         setHudMessage("Night triggered", 5);
         break;
       case ICE:
+        if (sound != null) {
+          sound.switchMusic(SoundSystem.Songs.SNOW);
+        }
         break;
       case AIRSTRIKE:
+        if (sound != null) {
+          sound.switchMusic(SoundSystem.Songs.STRIKE);
+        }
         break;
     }
   }
