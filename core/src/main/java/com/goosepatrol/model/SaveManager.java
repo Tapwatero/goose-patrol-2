@@ -29,7 +29,7 @@ public class SaveManager {
     /** Beat a game without taking damage */
     private boolean untouchable = achievements.getBoolean("Untouchable", false);
 
-    /** Once you've picked up an egg, only use eggs for the rest of the game */
+    /** Have 30 eggs in your inventory at once */
     private boolean eggsinonebasket = achievements.getBoolean("All Your Eggs in One Basket", false);
 
     /** Visit every building */

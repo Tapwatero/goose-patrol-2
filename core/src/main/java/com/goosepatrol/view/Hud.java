@@ -71,8 +71,11 @@ public class Hud {
         if (session.getHudMessageTime() > 0) {
           font.draw(batch, session.getHudMessage(), 0, height / 2 + MARGIN*10, width, Align.center, false);
         }
-        if (session.getCheckInMessageTime() > 0){
+        if (session.getCheckInMessageTime() > 0) {
           font.draw(batch, session.getCheckInMessage(), 0, height / 2 + MARGIN*9, width, Align.center, false);
+        }
+        if (session.getAchievementMessageTime() > 0) {
+          font.draw(batch, session.getAchievementMessage(), 0, height/2 + MARGIN*8, width, Align.center, false);
         }
       } else if (session.getState() == RunState.PAUSED) {
         font.draw(batch, "Paused\n" + 
@@ -148,24 +151,24 @@ public class Hud {
             "Name - How to achieve - Score reward - Completed/Not Completed\n" + 
             "Redacted challenges will be revealed once their criteria have been met.\n\n" + 
             "Untouchable - Beat a game without taking damage - 10000 - " + getAchievedString(achievements.get(0)) + "\n" + 
-            "All Your Eggs in One Basket - Once you've picked up an egg, only use eggs to attack for the rest of the game - 10000 - " + getAchievedString(achievements.get(1)) + "\n" + 
-            "Tour of Campus - Visit every building - 10000 - " + getAchievedString(achievements.get(2)) + "\n" + 
-            "The Best Thing Since... - Change your default fire with an item - 10000 - " + getAchievedString(achievements.get(3)) + "\n" + 
+            "All Your Eggs in One Basket - Have thirty eggs in your inventory at once - 2000 - " + getAchievedString(achievements.get(1)) + "\n" + 
+            "Tour of Campus - Visit every building - 1000 - " + getAchievedString(achievements.get(2)) + "\n" + 
+            "The Best Thing Since... - Change your default fire with an item - 500 - " + getAchievedString(achievements.get(3)) + "\n" + 
             "Sitting Ducks - Protect the duck from the escort event - 10000 - " + getAchievedString(achievements.get(4)) + "\n" + 
-            "What's Good for the Goose... - Hit two geese with one egg - 10000 - " + getAchievedString(achievements.get(5)) + "\n" + 
-            "...Is Good for the Gander - Hit eight geese with one egg - 10000 - " + getAchievedString(achievements.get(6)) + "\n" + 
-            "Scrambled Eggs - Hit fifteen geese with eggs - 10000 - " + getAchievedString(achievements.get(7)) + "\n" + 
-            "Devilled Eggs - Hit thirty geese with eggs - 10000 - " + getAchievedString(achievements.get(8)) + "\n" + 
+            "What's Good for the Goose... - Hit two geese with one egg - 500 - " + getAchievedString(achievements.get(5)) + "\n" + 
+            "...Is Good for the Gander - Hit eight geese with one egg - 2000 - " + getAchievedString(achievements.get(6)) + "\n" + 
+            "Scrambled Eggs - Hit fifteen geese with eggs - 500 - " + getAchievedString(achievements.get(7)) + "\n" + 
+            "Devilled Eggs - Hit thirty geese with eggs - 500 - " + getAchievedString(achievements.get(8)) + "\n" + 
             "Born and Bread - Only use the default bread attack for the whole game - 10000 - " + getAchievedString(achievements.get(9)) + "\n" + 
-            "Slip Hazard - Have a slippy egg yolk in the range of the wet floor sign - 10000 - " + getAchievedString(achievements.get(10)) + "\n" + 
-            "Resourceful - Use every item - 10000 - " + getAchievedString(achievements.get(11)) + "\n" + 
-            "Eventful - See every event - 10000 - " + getAchievedString(achievements.get(12)) + "\n" + 
-            "Well, that's the Beauty of it... - " + achievementRedactor(achievements.get(13), 13) + " - 10000 - " + getAchievedString(achievements.get(13)) + "\n" +
+            "Slip Hazard - Have a slippy egg yolk in the range of the wet floor sign - 2000 - " + getAchievedString(achievements.get(10)) + "\n" + 
+            "Resourceful - Use every item - 2000 - " + getAchievedString(achievements.get(11)) + "\n" + 
+            "Eventful - See every event - 2000 - " + getAchievedString(achievements.get(12)) + "\n" + 
+            "Well, that's the Beauty of it... - " + achievementRedactor(achievements.get(13), 13) + " - 500 - " + getAchievedString(achievements.get(13)) + "\n" +
             "Geneva Suggestion - " + achievementRedactor(achievements.get(14), 14) + " - 10000 - " + getAchievedString(achievements.get(14)) + "\n" +
-            "Project: Hail Mary - " + achievementRedactor(achievements.get(15), 15) + " - 10000 - " + getAchievedString(achievements.get(15)) + "\n" +
-            "Arrhythmia Addict - " + achievementRedactor(achievements.get(16), 16) + " - 10000 - " + getAchievedString(achievements.get(16)) + "\n" +
+            "Project: Hail Mary - " + achievementRedactor(achievements.get(15), 15) + " - 1000 - " + getAchievedString(achievements.get(15)) + "\n" +
+            "Arrhythmia Addict - " + achievementRedactor(achievements.get(16), 16) + " - 500 - " + getAchievedString(achievements.get(16)) + "\n" +
             "Popeye - Use the spinach item on Goose Man - 10000 - " + getAchievedString(achievements.get(17)) + "\n" +
-            "Anatidaephobia - Don't stop moving for a minute - 10000 - " + getAchievedString(achievements.get(18)) + "\n" +
+            "Anatidaephobia - Don't stop moving for a minute - 5000 - " + getAchievedString(achievements.get(18)) + "\n" +
             "Lethargic - Don't move for a minute - 10000 - " + getAchievedString(achievements.get(19)), 0, height - (height/4) - (height/16), width, Align.center, true);
             break;
           case 2:
@@ -173,14 +176,14 @@ public class Hud {
             "Challenges are shown in the following format:\n" + 
             "Name - How to achieve - Score reward - Completed/Not Completed\n" + 
             "Redacted challenges will be revealed once their criteria have been met.\n\n" + 
-            "Duck and Cover - " + achievementRedactor(achievements.get(20), 20) + " - 10000 - " + getAchievedString(achievements.get(20)) + "\n" + 
-            "I've Been There Buddy... - " + achievementRedactor(achievements.get(21), 21) + " - 10000 - " + getAchievedString(achievements.get(21)) + "\n" + 
-            "Elusive Target - Beat the game without locating Goose Man with the campus safety app item - 10000 - " + getAchievedString(achievements.get(22)) + "\n" + 
-            "Having a Gander - Use the campus safety app 5 times in one game - 10000 - " + getAchievedString(achievements.get(23)) + "\n" + 
+            "Duck and Cover - " + achievementRedactor(achievements.get(20), 20) + " - 5000 - " + getAchievedString(achievements.get(20)) + "\n" + 
+            "I've Been There Buddy... - " + achievementRedactor(achievements.get(21), 21) + " - 500 - " + getAchievedString(achievements.get(21)) + "\n" + 
+            "Elusive Target - Beat the game without locating Goose Man with the campus safety app item - 2000 - " + getAchievedString(achievements.get(22)) + "\n" + 
+            "Having a Gander - Use the campus safety app and insert the correct check-in code five times in one game - 1000 - " + getAchievedString(achievements.get(23)) + "\n" + 
             "Martyr - " + achievementRedactor(achievements.get(24), 24) + " - 10000 - " + getAchievedString(achievements.get(24)) + "\n" + 
-            "Bachelor - Beat the game - 10000 - " + getAchievedString(achievements.get(25)) + "\n" + 
-            "Master - Beat the game with a score of at least 25000 - 10000 - " + getAchievedString(achievements.get(26)) + "\n" + 
-            "Doctor - Beat the game with a score of at least 50000 - 10000 - " + getAchievedString(achievements.get(27)), 0, height - (height/4) - (height/16), width, Align.center, true);
+            "Bachelor - Beat the game - 500 - " + getAchievedString(achievements.get(25)) + "\n" + 
+            "Master - Beat the game with a score of at least 25000 - 500 - " + getAchievedString(achievements.get(26)) + "\n" + 
+            "Doctor - Beat the game with a score of at least 50000 - 500 - " + getAchievedString(achievements.get(27)), 0, height - (height/4) - (height/16), width, Align.center, true);
             break;
         }
       }

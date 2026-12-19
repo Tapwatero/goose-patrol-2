@@ -30,7 +30,7 @@ public class SafetyApp {
 
     public void checkIn(GameSession session){
         //initate check in minigame, gives a hint to an item location as a reward.
-        secondsLeftToRecharge=60.0f;
+        secondsLeftToRecharge=30.0f;
         if (itemPickups.size()>0){
             codeInputActive=true;
             checkInCode="";

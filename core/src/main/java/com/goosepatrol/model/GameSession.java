@@ -68,38 +68,57 @@ public class GameSession {
   private String checkInMessage;
   private double checkInMessageTime;
 
+  private String achievementMessage;
+  private double achievementMessageTime;
+
   private boolean nightActive=false;
   private float nightDuration=0.0f;
 
   // Local achievements (They are duplicated so as to prevent overwriting true achievements when not achieved in the current run)
-  private boolean untouchable = false; //TODO: Implement
-  private boolean eggsinonebasket = false; //TODO: Implement
+  private boolean untouchable = true;
+  private boolean eggsinonebasket = false;
   private boolean tourofcampus = false; //TODO: Implement
   private boolean bestthingsince = false; //TODO: Implement
   private boolean sittingducks = false; //TODO: Implement
-  private boolean goodforthegoose = false; //TODO: Implement
-  private boolean goodforthegander = false; //TODO: Implement
-  private boolean scrambledeggs = false; //TODO: Implement
-  private boolean devilledeggs = false; //TODO: Implement
-  private boolean bornandbread = false; //TODO: Implement
-  private boolean sliphazard = false; //TODO: Implement
-  private boolean resourceful = false; //TODO: Implement
-  private boolean eventful = false; //TODO: Implement
-  private boolean thebeautyofit = false; //TODO: Implement
+  private boolean goodforthegoose = false;
+  private boolean goodforthegander = false;
+  private boolean scrambledeggs = false;
+  private boolean devilledeggs = false;
+  private boolean bornandbread = true;
+  private boolean sliphazard = false;
+  private boolean resourceful = false;
+  private boolean eventful = false;
+  private boolean thebeautyofit = false;
   private boolean genevasuggestion = false; //TODO: Implement
   private boolean projecthailmary = false; //TODO: Implement
-  private boolean arrhythmiaaddict = false; //TODO: Implement
-  private boolean popeye = false; //TODO: Implement
+  private boolean arrhythmiaaddict = false;
+  private boolean popeye = false;
   private boolean anatidaephobia = false; //TODO: Implement
   private boolean lethargic = false; //TODO: Implement
   private boolean duckandcover = false; //TODO: Implement
-  private boolean beentherebuddy = false; //TODO: Implement
+  private boolean beentherebuddy = false;
   private boolean elusivetarget = false; //TODO: Implement
-  private boolean havingagander = false; //TODO: Implement
-  private boolean martyr = false; //TODO: Implement
-  private boolean bachelor = false; //TODO: Implement
-  private boolean master = false; //TODO: Implement
-  private boolean doctor = false; //TODO: Implement
+  private boolean havingagander = false;
+  private boolean martyr = false;
+  private boolean bachelor = false;
+  private boolean master = false;
+  private boolean doctor = false;
+
+  // Variables that help track achievements
+  private int geeseHitWithEgg = 0;
+  private boolean item1Used = false;
+  private boolean item2Used = false;
+  private boolean item3Used = false;
+  private boolean item4Used = false;
+  private boolean item5Used = false;
+  private boolean item6Used = false;
+  private boolean item7Used = false;
+  private boolean item8Used = false;
+  private boolean item9Used = false;
+  private boolean item10Used = false;
+  private int eggFalseFire = 0;
+  private int successfulCheckIns = 0;
+  private boolean firstWaveSpawned = false;
 
   /** The top 5 scores, filled with blank entries if less than 5 scores exist. */
   private List<List<String>> top5;
@@ -242,6 +261,9 @@ public class GameSession {
     } else if(safetyApp.getCodeInputActive()) {
       safetyApp.checkInFailed(this);
     }
+    if (achievementMessageTime > 0) {
+      achievementMessageTime -= frame;
+    }
     
     if (clock.isUp()) {
       endGame(EndCondition.TIMER);
@@ -259,6 +281,7 @@ public class GameSession {
     updateWetFloorSigns(delta);
     updateSafetyApp(delta);
     updateNightEvent(delta);
+    updateAchievements();
   }
 
   // Gives the item the player walks into with a story.
@@ -301,8 +324,11 @@ public class GameSession {
   private void updateGeese(float frame) {
     Rectangle student = player.getBounds();
     if (spawner != null && !gooseManDefeated) {
-      if (geese.addAll(spawner.update(frame, student, map, geese)) && sound != null) {
-        sound.playSound(sound.gooseHonk1, 0.75f);
+      if (geese.addAll(spawner.update(frame, student, map, geese))) {
+        if (sound != null) {
+          sound.playSound(sound.gooseHonk1, 0.75f);
+        }
+        firstWaveSpawned = true;
       }
     }
     Vector2 target = student.getCenter(new Vector2());
@@ -310,7 +336,7 @@ public class GameSession {
       if (gooseManDefeated)
         goose.feedMax();
 
-      goose.update(target, geese, frame, map,wetFloorSigns);
+      goose.update(target, geese, frame, map, wetFloorSigns);
 
       // Attack the player if the goose is in range
       if (goose.getState() == Goose.State.CHASING) {
@@ -318,12 +344,17 @@ public class GameSession {
         Vector2 gooseCenter = gooseBox.getCenter(new Vector2());
 
         if (gooseCenter.dst(target) < GameConfig.GOOSE_ATTACK_RANGE) {
+          untouchable = false;
           if (sound != null) {
             sound.playSoundRandom(sound.gooseHiss, 0.5f);
           }
           if (player.getShield() == 0) {
             float remainingStamina = player.reduceStamina(GameConfig.GOOSE_ATTACK_POWER);
             if (remainingStamina == 0) {
+              if (clock.getTimeLeft() > 240) {
+                martyr = true;
+                score += 10000;
+              }
               endGame(EndCondition.STAMINA);
               return;
             }
@@ -352,6 +383,22 @@ public class GameSession {
       gooseManDefeated = true;
       score += 10000*gooseMan.scoreMultiplier();
       score += ((int) clock.getTimeLeft()) * 500;
+      if (untouchable == true) {
+        score += 10000;
+      }
+      if (bornandbread == true) {
+        score += 10000;
+      }
+      bachelor = true;
+      score += 500;
+      if (score >= 25000) {
+        master = true;
+        score += 500;
+      }
+      if (score >= 50000) {
+        doctor = true;
+        score += 500;
+      }
       endGame(EndCondition.VICTORY); // TODO: don't end immediately, add a delay or an escape sequence (collect golden egg?)
     }
   }
@@ -396,6 +443,11 @@ public class GameSession {
       } else if (attack.getProjectileType() == ProjectileType.SPINACH) {
         if (attack.update(frame)) {
           target.feedSpinach();
+          if (target == gooseMan && popeye == false) {
+            popeye = true;
+            setAchievementMessage("Popeye achieved - Score +10000", 5);
+            score += 10000;
+          }
           if (sound != null) {
             sound.playSound(sound.spinachHit1, 1f);
           }
@@ -403,14 +455,17 @@ public class GameSession {
         }
       } else if (attack.getProjectileType() == ProjectileType.EGG) {
         if (attack.update(frame)) {
+          geeseHitWithEgg += 1;
           Vector2 middle = attack.getMiddle();
           Circle area = new Circle(middle.x, middle.y, GameConfig.EGG_YOLK_RADIUS);
           yolks.add(area);
           if (sound != null) {
             sound.playSound(sound.eggHit1, 1f);
           }
+          int geeseHit = 0;
           for (Goose goose : geese) {
             if (Intersector.overlaps(area, goose.getBounds())) {
+              geeseHit+=1;
               if (goose.feed()) {
                 if (sound != null) {
                   sound.playSound(sound.gooseFlap1, 1f);
@@ -421,7 +476,17 @@ public class GameSession {
             }
           }
           if (gooseMan != null && Intersector.overlaps(area, gooseMan.getBounds())) {
+            geeseHit+=1;
             gooseMan.feed();
+          }
+          if (geeseHit >= 2 && goodforthegoose == false) {
+            goodforthegoose = true;
+            setAchievementMessage("What's Good for the Goose... achieved - Score +500", 5);
+            score += 500;
+          }
+          if (geeseHit >= 8 && goodforthegander == false) {
+            setAchievementMessage("...Is Good for the Gander achieved - Score +2000", 5);
+            score += 2000;
           }
         }
       }
@@ -452,10 +517,16 @@ public class GameSession {
       } else if (victoryState == true) {
         sound.playSound(sound.appBeep2, 0.5f);
         score += 100;
+        successfulCheckIns += 1;
         safetyApp.setVictoryState(false);
       } else if (failureState == true) {
         sound.playSound(sound.appBeep3, 0.5f);
         score -= 100;
+        if (beentherebuddy == false) {
+          beentherebuddy = true;
+          setAchievementMessage("I've Been There Buddy... achieved - Score +500", 5);
+          score += 500;
+        }
         safetyApp.setFailState(false);
       }
     }
@@ -472,6 +543,62 @@ public class GameSession {
         }
         score -= 100;
       }
+    }
+  }
+
+  private void updateAchievements() {
+    if (inventory.getItemCount(Items.EGGLAUNCHER) == 30 && eggsinonebasket == false) {
+      eggsinonebasket = true;
+      setAchievementMessage("All Your Eggs in One Basket achieved - Score +2000", 5);
+      score += 2000;
+    }
+    if (geeseHitWithEgg >= 15 && scrambledeggs == false) {
+      scrambledeggs = true;
+      setAchievementMessage("Scrambled Eggs achieved - Score +500", 5);
+      score += 500;
+    }
+    if (geeseHitWithEgg >= 30 && devilledeggs == false) {
+      devilledeggs = true;
+      setAchievementMessage("Devilled Eggs achieved - Score +500", 5);
+      score += 500;
+    }
+    if (sliphazard == false) {
+      for (Circle yolk : yolks) {
+        for (WetFloorSign sign : wetFloorSigns) {
+          Circle signRadius = new Circle(sign.getPosition(), GameConfig.WETFLOOR_RADIUS);
+          if (Intersector.overlaps(yolk, signRadius)) {
+            sliphazard = true;
+            setAchievementMessage("Slip Hazard achieved - Score +2000", 5);
+            score += 2000;
+          }
+        }
+      }
+    }
+    if (resourceful == false && item1Used == true && item2Used == true && item3Used == true && item4Used == true && item5Used == true && 
+    item6Used == true && item7Used == true && item8Used == true && item9Used == true && item10Used == true) {
+      resourceful = true;
+      setAchievementMessage("Resourceful achieved - Score +2000", 5);
+      score += 2000;
+    }
+    if (eventsTriggered == 5 && eventful == false) {
+      eventful = true;
+      setAchievementMessage("Eventful achieved - Score +2000", 5);
+      score += 2000;
+    }
+    if (eggFalseFire >= 5 && thebeautyofit == false) {
+      thebeautyofit = true;
+      setAchievementMessage("Well, that's the Beauty of it... achieved - Score +500", 5);
+      score += 500;
+    }
+    if (successfulCheckIns >= 5 && havingagander == false) {
+      havingagander = true;
+      setAchievementMessage("Having a Gander achieved - Score +1000", 5);
+      score += 1000;
+    }
+    if (item1Used == true && firstWaveSpawned == false && arrhythmiaaddict == false) {
+      arrhythmiaaddict = true;
+      setAchievementMessage("Arrhythmia Addict achieved - Score +500", 5);
+      score += 500;
     }
   }
 
@@ -519,6 +646,7 @@ public class GameSession {
         case COFFEE:
           // Give a 2x speed boost, but only if there is no boost currently active
           if (player.getBoostSecondsLeft() == 0) {
+            item1Used = true;
             player.boostSpeed(2f, 10f);
             setHudMessage("Drank coffee!\n2x movement speed for 10 seconds!", 5);
             if (sound != null) {
@@ -534,6 +662,7 @@ public class GameSession {
         case BREAD:
           // Increase dispense rate by 2x for 10 seconds, but only if there is no boost currently active
           if (dispenser.getDispenseBoostSecondsRemaining() == 0) {
+            item2Used = true;
             dispenser.dispenseBoost(2f, 10f);
             setHudMessage("Bread dispenser boost!\n2x dispense rate for 10 seconds!", 5);
             itemsUsed++;
@@ -545,6 +674,7 @@ public class GameSession {
           break;
         case LANYARD:
           if (player.getShield() == 0) {
+            item3Used = true;
             player.addShield();
             setHudMessage("Lanyard equipped!\nGain a second health bar!", 5);
             if (sound != null) {
@@ -569,11 +699,13 @@ public class GameSession {
             sound.playSound(sound.signPlace1, 0.75f);
           }
           itemsUsed++;
+          item4Used = true;
           score+=1000;
           break;
         case SAFETYAPP:
           if (safetyApp.secondsLeftToRecharge() <= 0) {
             safetyApp.checkIn(this);
+            item5Used = true;
             itemsUsed++;
           } else {
             if (!safetyApp.hintActive){
@@ -589,6 +721,7 @@ public class GameSession {
             setHudMessage("There are no geese nearby!", 5);
           } else {
             projectiles.add(spinach);
+            item6Used = true;
             if (sound != null) {
               sound.playSound(sound.itemThrow1, 1f);
             }
@@ -603,15 +736,18 @@ public class GameSession {
             setHudMessage("There are no geese nearby!", 5);
           } else {
             projectiles.add(egg);
+            bornandbread = false;
             if (sound != null) {
               sound.playSound(sound.itemThrow1, 1f);
             }
             setHudMessage("Eggs attack an area, but watch out for slippy floors!", 5);
+            item7Used = true;
             itemsUsed++;
           }
           break;
       }
     } else if (item == Items.EGGLAUNCHER) {
+        eggFalseFire+=1;
         setHudMessage("You don't have any eggs! Geese drop them when fed!", 5);
     }
   }
@@ -810,5 +946,18 @@ public class GameSession {
 
   public List<Boolean> getGlobalAchievements() {
     return save.getAchievements();
+  }
+
+  public void setAchievementMessage(String message, double displayTime) {
+    achievementMessage = message;
+    achievementMessageTime = displayTime;
+  }
+
+  public String getAchievementMessage() {
+    return achievementMessage;
+  }
+
+  public Double getAchievementMessageTime() {
+    return achievementMessageTime;
   }
 }

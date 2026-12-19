@@ -84,7 +84,7 @@ public class Goose implements Feedable {
     float goose_velocity=GameConfig.GOOSE_VELOCITY;
     goose_velocity=goose_velocity*spinachSpeedModifier;
     for (int i = 0; i < signs.size(); i++) {
-      Circle signCircle=new Circle(signs.get(i).getPosition(),GameConfig.WETFLOOR_RADIUS);
+      Circle signCircle=new Circle(signs.get(i).getPosition(), GameConfig.WETFLOOR_RADIUS);
       Vector2 goose_position=new Vector2();
       body.getBounds().getCenter(goose_position);
       if (signCircle.contains(goose_position)){
