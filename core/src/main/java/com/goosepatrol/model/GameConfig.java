@@ -114,9 +114,14 @@ public final class GameConfig {
   /** Controls what volume the background music plays at. */
   public static final float MUSIC_VOLUME = 0.25f;
 
-  public static final float WETFLOOR_SLOWMULTIPLIER =0.25f;
+  /** Controls how much geese in the radius of the wet floor sign slow down. */
+  public static final float WETFLOOR_SLOWMULTIPLIER = 0.25f;
 
-  public static final float WETFLOOR_RADIUS=100.0f;
+  /** Controls the radius that the wet floor sign affects. */
+  public static final float WETFLOOR_RADIUS = 100.0f;
+
+  /** Controls how long, in seconds, the wet floor sign remains on the map once placed. */
+  public static final float WETFLOOR_DURATION = 60.0f;
 
   /** Controls a multiplier for sound effect volume. Volume must still be specified in calls for relative volume control. */
   public static final float SOUND_MODIFIER = 0.5f;
@@ -139,7 +144,8 @@ public final class GameConfig {
   /** Controls the size of the slippy zone created by the Egg Launcher. */
   public static final float EGG_YOLK_RADIUS = 10f;
 
-  public static final float NIGHT_DURATION =20.0f;
+  /** Controls how long, in seconds, the night event lasts. */
+  public static final float NIGHT_DURATION = 20.0f;
 
   private GameConfig() {
   }

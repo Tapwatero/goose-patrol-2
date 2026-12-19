@@ -17,8 +17,20 @@ public class InputHandler extends InputAdapter {
   /** Starts the run (FR_PAUSE). */
   public static final int START_KEY = Input.Keys.SPACE;
 
+  /** Also starts the run */
+  public static final int ENTER_KEY = Input.Keys.ENTER;
+
   /** Pauses and resumes the run (FR_PAUSE). */
   public static final int PAUSE_KEY = Input.Keys.P;
+
+  /** Brings up a help screen. Pauses the game if it is not already paused */
+  public static final int HELP_KEY = Input.Keys.H;
+
+  /** Brings up the list of achievements. Pauses the game if it is not already paused */
+  public static final int ACHIEVEMENT_KEY = Input.Keys.C;
+
+  /** If RunState is PLAYING, pauses. If it is paused or in the achievements or help screen, returns to the PLAYING state */
+  public static final int ESCAPE_KEY = Input.Keys.ESCAPE;
 
   /** Moves the student up (FR_MOVE). */
   public static final int UP_KEY = Input.Keys.W;
@@ -101,134 +113,184 @@ public class InputHandler extends InputAdapter {
   @Override
   public boolean keyDown(int keycode) {
     if (session.getState() == RunState.READY) {
-      if (keycode == START_KEY && session.getName() != "") {
+      if ((keycode == START_KEY || keycode == ENTER_KEY) && session.getName() != "") {
         session.start();
         return true;
       }
       if (keycode == A) {
         session.addNameLetter('A');
+        return true;
       } else if (keycode == B) {
         session.addNameLetter('B');
+        return true;
       } else if (keycode == C) {
         session.addNameLetter('C');
+        return true;
       } else if (keycode == D) {
         session.addNameLetter('D');
+        return true;
       } else if (keycode == E) {
         session.addNameLetter('E');
+        return true;
       } else if (keycode == F) {
         session.addNameLetter('F');
+        return true;
       } else if (keycode == G) {
         session.addNameLetter('G');
+        return true;
       } else if (keycode == H) {
         session.addNameLetter('H');
+        return true;
       } else if (keycode == I) {
         session.addNameLetter('I');
+        return true;
       } else if (keycode == J) {
         session.addNameLetter('J');
+        return true;
       } else if (keycode == K) {
         session.addNameLetter('K');
+        return true;
       } else if (keycode == L) {
         session.addNameLetter('L');
+        return true;
       } else if (keycode == M) {
         session.addNameLetter('M');
+        return true;
       } else if (keycode == N) {
         session.addNameLetter('N');
+        return true;
       } else if (keycode == O) {
         session.addNameLetter('O');
+        return true;
       } else if (keycode == P) {
         session.addNameLetter('P');
+        return true;
       } else if (keycode == Q) {
         session.addNameLetter('Q');
+        return true;
       } else if (keycode == R) {
         session.addNameLetter('R');
+        return true;
       } else if (keycode == S) {
         session.addNameLetter('S');
+        return true;
       } else if (keycode == T) {
         session.addNameLetter('T');
+        return true;
       } else if (keycode == U) {
         session.addNameLetter('U');
+        return true;
       } else if (keycode == V) {
         session.addNameLetter('V');
+        return true;
       } else if (keycode == W) {
         session.addNameLetter('W');
+        return true;
       } else if (keycode == X) {
         session.addNameLetter('X');
+        return true;
       } else if (keycode == Y) {
         session.addNameLetter('Y');
+        return true;
       } else if (keycode == Z) {
         session.addNameLetter('Z');
+        return true;
       } else if (keycode == BACK) {
         session.removeNameLetter();
+        return true;
       }
     }
+
+    if (keycode == ESCAPE_KEY) {
+      session.escape();
+      return true;
+    }
+
     if (keycode == PAUSE_KEY) {
       session.togglePause();
       return true;
     }
 
-    if (session.getState() == RunState.PLAYING) {
-      //if (session.itemsEnabled){
-        if (keycode == COFFEE_KEY) {
-         session.useItem(Items.COFFEE);
-         return true;
-        } else if (keycode == BREAD_KEY) {
-          session.useItem(Items.BREAD);
-          return true;
-       } else if (keycode == LANYARD_KEY) {
-          session.useItem(Items.LANYARD);
-          return true;
-       }
-        else if (keycode == WETFLOORSIGN_KEY) {
-         session.useItem(Items.WETFLOORSIGN);
-         return true;
-      }
-       else if (keycode == SAFETYAPP_KEY) {
-        session.useItem(Items.SAFETYAPP);
-        return true;
-      } else if (keycode == SPINACH_KEY) {
-        session.useItem(Items.SPINACH);
-        return true;
-      } else if (keycode == EGG_LAUNCHER_KEY) {
-        session.useItem(Items.EGGLAUNCHER);
-        return true;
-      }
-    //}
-
-    if (keycode==Input.Keys.NUMPAD_0){
-      session.getSafetyApp().codeInput(0,session);
-      return true;
-    } else if (keycode==Input.Keys.NUMPAD_1){
-      session.getSafetyApp().codeInput(1,session);
-      return true;
-    } else if (keycode==Input.Keys.NUMPAD_2){
-      session.getSafetyApp().codeInput(2,session);
-      return true;
-    } else if (keycode==Input.Keys.NUMPAD_3){
-      session.getSafetyApp().codeInput(3,session);
-      return true;
-    } else if(keycode==Input.Keys.NUMPAD_4){
-      session.getSafetyApp().codeInput(4,session);
-      return true;
-    } else if(keycode==Input.Keys.NUMPAD_5){
-      session.getSafetyApp().codeInput(5,session);
-      return true;
-    } else if(keycode==Input.Keys.NUMPAD_6){
-      session.getSafetyApp().codeInput(6,session);
-      return true;
-    } else if(keycode==Input.Keys.NUMPAD_7){
-      session.getSafetyApp().codeInput(7,session);
-      return true;
-    } else if(keycode==Input.Keys.NUMPAD_8){
-      session.getSafetyApp().codeInput(8,session);
-      return true;
-    } else if(keycode==Input.Keys.NUMPAD_9){
-      session.getSafetyApp().codeInput(9,session);
+    if (keycode == HELP_KEY) {
+      session.toggleHelp();
       return true;
     }
 
-  }
-    
-    return false;
+    if (keycode == ACHIEVEMENT_KEY) {
+      session.toggleAchievements();
+      return true;
+    }
+
+    if (session.getState() == RunState.HELP || session.getState() == RunState.ACHIEVEMENTS) {
+      if (keycode == RIGHT_ARROW) {
+        session.traverseRight();
+        return true;
+      }
+      if (keycode == LEFT_ARROW) {
+        session.traverseLeft();
+        return true;
+      }
+    }
+
+    if (session.getState() == RunState.PLAYING) {
+      //if (session.itemsEnabled){
+        if (keycode == COFFEE_KEY) {
+          session.useItem(Items.COFFEE);
+          return true;
+        } else if (keycode == BREAD_KEY) {
+          session.useItem(Items.BREAD);
+          return true;
+        } else if (keycode == LANYARD_KEY) {
+          session.useItem(Items.LANYARD);
+          return true;
+        } else if (keycode == WETFLOORSIGN_KEY) {
+          session.useItem(Items.WETFLOORSIGN);
+          return true;
+        } else if (keycode == SAFETYAPP_KEY) {
+          session.useItem(Items.SAFETYAPP);
+          return true;
+        } else if (keycode == SPINACH_KEY) {
+          session.useItem(Items.SPINACH);
+          return true;
+        } else if (keycode == EGG_LAUNCHER_KEY) {
+          session.useItem(Items.EGGLAUNCHER);
+          return true;
+        }
+    //}
+
+      if (keycode==Input.Keys.NUMPAD_0) {
+        session.getSafetyApp().codeInput(0,session);
+        return true;
+      } else if (keycode==Input.Keys.NUMPAD_1) {
+        session.getSafetyApp().codeInput(1,session);
+        return true;
+      } else if (keycode==Input.Keys.NUMPAD_2) {
+        session.getSafetyApp().codeInput(2,session);
+        return true;
+      } else if (keycode==Input.Keys.NUMPAD_3) {
+        session.getSafetyApp().codeInput(3,session);
+        return true;
+      } else if(keycode==Input.Keys.NUMPAD_4) {
+        session.getSafetyApp().codeInput(4,session);
+        return true;
+      } else if(keycode==Input.Keys.NUMPAD_5) {
+        session.getSafetyApp().codeInput(5,session);
+        return true;
+      } else if(keycode==Input.Keys.NUMPAD_6) {
+        session.getSafetyApp().codeInput(6,session);
+        return true;
+      } else if(keycode==Input.Keys.NUMPAD_7) {
+        session.getSafetyApp().codeInput(7,session);
+        return true;
+      } else if(keycode==Input.Keys.NUMPAD_8) {
+        session.getSafetyApp().codeInput(8,session);
+        return true;
+      } else if(keycode==Input.Keys.NUMPAD_9) {
+        session.getSafetyApp().codeInput(9,session);
+        return true;
+      } 
+    } 
+      return false;
   }
 
   

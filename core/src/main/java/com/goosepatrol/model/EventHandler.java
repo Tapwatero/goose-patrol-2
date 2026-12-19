@@ -7,7 +7,7 @@ import java.util.List;
 /** A hidden event on the map that gives the student a story message the first time they walk into it. Each one fires once per run. */
 public class EventHandler {
 
-  public static final String ESCORT_ZONE ="duck_escort";
+  public static final String ESCORT_ZONE = "duck_escort";
 
   public static final String BUS_ZONE= "bus_event";
 
@@ -40,15 +40,13 @@ public class EventHandler {
     addIfOnMap(events, map.getItemZone(ESCORT_ZONE), Events.DUCK_ESCORT,
         "A duck has gotten lost! Protect them from the geese as they walk along the lake.");
     AddTimerEvent(events,5,Events.NIGHT,
-      "It's getting late- Vision reduced until daybreak");
+      "It's getting late... Vision reduced until daybreak.");
     AddTimerEvent(events,60,Events.ICE,
-      "Snowfall! Movement is more slippery, but the lake is frozen over");
+      "It's snowing! Movement is more slippery, but the lake is frozen over.");
     AddTimerEvent(events,120,Events.AIRSTRIKE,
-      "The geese fly overhead- LOOK OUT");
+      "Geese are flying overhead... LOOK OUT!");
     return events;
   }
-
-
 
   private static void addIfOnMap(List<EventHandler> events, Rectangle zone, Events eventCode, String story) {
     if (zone != null) {
@@ -59,21 +57,20 @@ public class EventHandler {
   }
 
   private static void AddTimerEvent(List<EventHandler> events, double time, Events eventCode, String story) {
-      events.add(new EventHandler(time, story, eventCode));
-    
+    events.add(new EventHandler(time, story, eventCode));
   }
 
   /** Says whether the student has just walked into the zone, which is true only the first time. */
   public boolean check(Rectangle studentBox) {
-    if (trigger!=null){
+    if (trigger!=null) {
       return trigger.isMet(studentBox);
     }
-    else{
+    else {
       return false;
     }
     
   }
-  public boolean timeCheck(double time){
+  public boolean timeCheck(double time) {
     return (triggerTime==time);
   }
 

@@ -101,7 +101,15 @@ public class GameSession {
   private boolean master = false; //TODO: Implement
   private boolean doctor = false; //TODO: Implement
 
+  /** The top 5 scores, filled with blank entries if less than 5 scores exist. */
   private List<List<String>> top5;
+
+  /** The page currently accessed by the help or achievement menu */
+  private int page;
+
+  /** The max page count of each traversable menu */
+  private int maxPageHelp = 2;
+  private int maxPageAchievements = 2;
 
   /** Makes a run with no geese that waits for the start key, for tests. */
   public GameSession(GameClock clock, CampusMap map, Player player) {
@@ -137,12 +145,77 @@ public class GameSession {
    * Pauses or resumes the run PLAYING becomes PAUSED, and PAUSED becomes PLAYING (FR_PAUSE). 
    */
   public void togglePause() {
-    if (state == RunState.PLAYING) {
+    if (state == RunState.PLAYING || state == RunState.HELP || state == RunState.ACHIEVEMENTS) {
       state = RunState.PAUSED;
       if (sound != null) {
         sound.pauseMusic();
       }
     } else if (state == RunState.PAUSED) {
+      state = RunState.PLAYING;
+      if (sound != null) {
+        sound.resumeMusic();
+      }
+    }
+  }
+
+  /**
+   * Transitions to a Help screen. Can be accessed from PLAYING, PAUSED or ACHIEVEMENTS. 
+   */
+  public void toggleHelp() {
+    if (state == RunState.PLAYING || state == RunState.PAUSED || state == RunState.ACHIEVEMENTS) {
+      state = RunState.HELP;
+      page = 1;
+      if (sound != null) {
+        sound.pauseMusic();
+      }
+    } else if (state == RunState.HELP) {
+      state = RunState.PLAYING;
+      if (sound != null) {
+        sound.resumeMusic();
+      }
+    }
+  }
+
+  /**
+   * Transitions to a screen showing the Achievements and their requirements. Can be accessed from PLAYING, PAUSED or HELP. 
+   */
+  public void toggleAchievements() {
+    if (state == RunState.PLAYING || state == RunState.PAUSED || state == RunState.HELP) {
+      state = RunState.ACHIEVEMENTS;
+      page = 1;
+      if (sound != null) {
+        sound.pauseMusic();
+      }
+    } else if (state == RunState.ACHIEVEMENTS) {
+      state = RunState.PLAYING;
+      if (sound != null) {
+        sound.resumeMusic();
+      }
+    }
+  }
+
+  public void traverseRight() {
+    if (page != maxPageHelp && state == RunState.HELP || page != maxPageAchievements && state == RunState.ACHIEVEMENTS) {
+      page +=1;
+    }
+  }
+
+  public void traverseLeft() {
+    if (page != 1) {
+      page -=1;
+    }
+  }
+
+  /**
+   * Pauses the run when PLAYING, becomes PLAYING if PAUSED, HELP or ACHIEVEMENTS. 
+   */
+  public void escape() {
+    if (state == RunState.PLAYING) {
+      state = RunState.PAUSED;
+      if (sound != null) {
+        sound.pauseMusic();
+      }
+    } else if (state == RunState.PAUSED || state == RunState.HELP || state == RunState.ACHIEVEMENTS) {
       state = RunState.PLAYING;
       if (sound != null) {
         sound.resumeMusic();
@@ -215,7 +288,7 @@ public class GameSession {
     Rectangle student = player.getBounds();
     for (EventHandler event : eventHandler) {
       //setHudMessage(String.valueOf(clock.getTimeLeft()), 5);
-      if ((event.check(student) || event.timeCheck(300-Math.round(clock.getTimeLeft()))) && event.getTriggered() == false) {
+      if ((event.check(student) || event.timeCheck(300-((int) clock.getTimeLeft())-1)) && event.getTriggered() == false) {
           event.setTriggered(true);
           triggerEvent(event.getEventCode());
           setHudMessage(event.getStory(), 5);
@@ -722,5 +795,20 @@ public class GameSession {
     if (name != "") {
       name = name.substring(0, name.length() - 1);
     }
+  }
+
+  public int getPage() {
+    return page;
+  }
+
+  public List<Boolean> getLocalAchievements() {
+    List<Boolean> local = new ArrayList<Boolean>(Arrays.asList(untouchable, eggsinonebasket, tourofcampus, bestthingsince, sittingducks, goodforthegoose, 
+    goodforthegander, scrambledeggs, devilledeggs, bornandbread, sliphazard, resourceful, eventful, thebeautyofit, genevasuggestion, projecthailmary, 
+    arrhythmiaaddict, popeye, anatidaephobia, lethargic, duckandcover, beentherebuddy, elusivetarget, havingagander, martyr, bachelor, master, doctor));
+    return local;
+  }
+
+  public List<Boolean> getGlobalAchievements() {
+    return save.getAchievements();
   }
 }

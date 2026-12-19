@@ -104,10 +104,10 @@ public class SaveManager {
     /** Beat the game */
     private boolean bachelor = achievements.getBoolean("Bachelor", false);
 
-    /** Beat the game with 10,000 points or more */
+    /** Beat the game with 25,000 points or more */
     private boolean master = achievements.getBoolean("Master", false);
 
-    /** Beat the game with 20,000 points or more */
+    /** Beat the game with 50,000 points or more */
     private boolean doctor = achievements.getBoolean("Doctor", false);
 
     private List<Boolean> global = new ArrayList<Boolean>(Arrays.asList(untouchable, eggsinonebasket, tourofcampus, bestthingsince, sittingducks, 
@@ -179,5 +179,9 @@ public class SaveManager {
             save.putString(name, score);
         }
         save.flush();
+    }
+
+    public List<Boolean> getAchievements() {
+        return global;
     }
 }
