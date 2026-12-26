@@ -15,6 +15,8 @@ import com.goosepatrol.model.GameConfig;
 import com.goosepatrol.model.GameSession;
 import com.goosepatrol.model.Goose;
 import com.goosepatrol.model.GooseKind;
+import java.util.List;
+import java.util.ArrayList;
 
 /** Draws the geese, the bread and the eggs (FR_GOOSE_MOVE, FR_BREAD, FR_FULLNESS). */
 public class GooseView {
@@ -63,8 +65,18 @@ public class GooseView {
     float playSeconds = (float) (GameConfig.RUN_SECONDS - session.getTimeLeft());
     batch.setProjectionMatrix(cam.combined);
     batch.begin();
-    for (Goose goose : session.getGeese()) {
-      drawGoose(batch, goose, playSeconds);
+    List<Goose> geese = session.getGeese();
+    List<Goose> renderedGeese = new ArrayList<Goose>();
+    for (Goose goose : geese) {
+      if (session.getNightActive()) {
+        if (session.checkNightRenderGeese(goose)) {
+          drawGoose(batch, goose, playSeconds);
+          renderedGeese.add(goose);
+        }
+      } else {
+        drawGoose(batch, goose, playSeconds);
+        renderedGeese.add(goose);
+      }
     }
     for (Projectile attack : session.getProjectiles()) {
       Vector2 middle = attack.getMiddle();
@@ -81,7 +93,7 @@ public class GooseView {
 
     shapeRenderer.setProjectionMatrix(cam.combined);
     shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-    for (Goose goose : session.getGeese()) {
+    for (Goose goose : renderedGeese) {
       if (goose.canEat()){
         drawFullnessBar(goose);
       }

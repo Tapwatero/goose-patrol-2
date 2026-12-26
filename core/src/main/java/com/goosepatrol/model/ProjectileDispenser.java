@@ -14,7 +14,7 @@ public class ProjectileDispenser {
   private int throwsWhileGooseManNear;
 
   /** Throws a bread piece if it is ready and a goose is in range, and returns it, or null (FR_BREAD). */
-  public Projectile update(float delta, Rectangle student, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles) {
+  public Projectile update(float delta, Rectangle student, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles, boolean isNight) {
     dispenseBoostSeconds = Math.max(0, dispenseBoostSeconds - delta);
     secondsToReady = Math.max(0, secondsToReady - delta);
     if (secondsToReady > 0) {
@@ -22,7 +22,7 @@ public class ProjectileDispenser {
     }
 
     Vector2 from = student.getCenter(new Vector2());
-    Feedable target = pickTarget(from, geese, gooseMan, projectiles, ProjectileType.BREAD);
+    Feedable target = pickTarget(from, geese, gooseMan, projectiles, ProjectileType.BREAD, isNight);
 
     if (target == null) {
       return null;
@@ -35,9 +35,9 @@ public class ProjectileDispenser {
   }
 
     /** Throws a non bread projectile if it is ready and a goose is in range, and returns it, or null. */
-  public Projectile update(Rectangle student, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles, ProjectileType type) {
+  public Projectile update(Rectangle student, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles, ProjectileType type, boolean isNight) {
     Vector2 from = student.getCenter(new Vector2());
-    Feedable target = pickTarget(from, geese, gooseMan, projectiles, type);
+    Feedable target = pickTarget(from, geese, gooseMan, projectiles, type, isNight);
 
     if (target == null) {
       return null;
@@ -47,13 +47,13 @@ public class ProjectileDispenser {
 
 // If the Goose Man is in range and hungry, the last throw of each bread round goes to the nearest hungry goose and
   // the rest go to him (FR_BOSS). Otherwise the nearest hungry goose gets it. For all other items, target the nearest feedable.
-  private Feedable pickTarget(Vector2 from, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles, ProjectileType type) {
+  private Feedable pickTarget(Vector2 from, List<Goose> geese, GooseMan gooseMan, List<Projectile> projectiles, ProjectileType type, boolean isNight) {
     List<Feedable> gooseList = new ArrayList<>();
     for (Goose gooseIterate : geese) {
       gooseList.add(gooseIterate);
     }
-    Feedable goose = nearestHungryGoose(from, gooseList, projectiles, type);
-    if (gooseMan == null || !isHungryInRange(from, gooseMan, projectiles)) {
+    Feedable goose = nearestHungryGoose(from, gooseList, projectiles, type, isNight);
+    if (gooseMan == null || !isHungryInRange(from, gooseMan, projectiles, isNight)) {
       return goose;
     }
     if (type == ProjectileType.BREAD) {
@@ -65,16 +65,16 @@ public class ProjectileDispenser {
     }
     gooseList.add(gooseMan);
 
-    return nearestHungryGoose(from, gooseList, projectiles, type);
+    return nearestHungryGoose(from, gooseList, projectiles, type, isNight);
   }
 
   // The nearest goose in range or gooseman that can eat and that the projectiles on its way won't fill, or null.
-  private static Feedable nearestHungryGoose(Vector2 from, List<Feedable> geese, List<Projectile> projectiles, ProjectileType type) {
+  private static Feedable nearestHungryGoose(Vector2 from, List<Feedable> geese, List<Projectile> projectiles, ProjectileType type, Boolean isNight) {
     Feedable nearest = null;
     float nearestDistance2 = Float.MAX_VALUE;
     for (Feedable goose : geese) {
       float distance2 = distance2(from, goose);
-      if (isHungryInRange(from, goose, projectiles) && distance2 < nearestDistance2) {
+      if (isHungryInRange(from, goose, projectiles, isNight) && distance2 < nearestDistance2) {
         nearest = goose;
         nearestDistance2 = distance2;
       }
@@ -83,9 +83,15 @@ public class ProjectileDispenser {
   }
 
   // Whether it can eat, is in range, and won't be filled by the projectiles already on its way.
-  private static boolean isHungryInRange(Vector2 from, Feedable target, List<Projectile> projectiles) {
+  private static boolean isHungryInRange(Vector2 from, Feedable target, List<Projectile> projectiles, boolean isNight) {
+    float range;
+    if (isNight) {
+      range = GameConfig.NIGHT_RADIUS;
+    } else {
+      range = GameConfig.PROJECTILE_RANGE;
+    }
     boolean hungry = target.getFullness() + piecesOnTheWay(target, projectiles) < target.getMaxFullness();
-    boolean inRange = distance2(from, target) <= GameConfig.PROJECTILE_RANGE * GameConfig.PROJECTILE_RANGE;
+    boolean inRange = distance2(from, target) <= range * range;
     return target.canEat() && hungry && inRange;
   }
 

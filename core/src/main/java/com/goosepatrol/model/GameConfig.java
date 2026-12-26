@@ -147,6 +147,18 @@ public final class GameConfig {
   /** Controls how long, in seconds, the night event lasts. */
   public static final float NIGHT_DURATION = 20.0f;
 
+  /** Controls the size that geese will render in during the night event */
+  public static final float NIGHT_RADIUS = 100f;
+
+  /** Controls how long, in seconds, the snow event lasts. */
+  public static final float SNOW_DURATION = 20.0f;
+
+  /** Controls how long, in seconds, the airstrike event lasts. */
+  public static final float AIRSTRIKE_DURATION = 20.0f;
+
+  /** Controls how long, in seconds, the rescue event lasts. */
+  public static final float RESCUE_DURATION = 20.0f;
+
   private GameConfig() {
   }
 }

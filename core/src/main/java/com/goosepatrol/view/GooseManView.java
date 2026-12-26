@@ -51,9 +51,18 @@ public class GooseManView {
 
     // Play time stops while paused, so the goose man don't flap during a pause.
     float playSeconds = (float) (GameConfig.RUN_SECONDS - session.getTimeLeft());
+    boolean gooseManDrawn = false;
     batch.setProjectionMatrix(cam.combined);
     batch.begin();
-    drawGooseMan(batch, gooseMan, playSeconds);
+    if (session.getNightActive()) {
+      if (session.checkNightRenderGeese(gooseMan)) {
+        drawGooseMan(batch, gooseMan, playSeconds);
+        gooseManDrawn = true;
+      }
+    } else {
+      drawGooseMan(batch, gooseMan, playSeconds);
+      gooseManDrawn = true;
+    }
     for (Projectile attack : session.getProjectiles()) {
       Vector2 middle = attack.getMiddle();
       ProjectileType type = attack.getProjectileType();
@@ -69,7 +78,7 @@ public class GooseManView {
 
     shapeRenderer.setProjectionMatrix(cam.combined);
     shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-    if (gooseMan.getState() == GooseMan.State.RUNNING) {
+    if (gooseMan.getState() == GooseMan.State.RUNNING && gooseManDrawn) {
       drawFullnessBar(gooseMan);
     }
     shapeRenderer.end();

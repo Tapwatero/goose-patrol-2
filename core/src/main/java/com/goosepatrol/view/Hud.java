@@ -122,15 +122,11 @@ public class Hud {
             "Failing the campus safety app check-in code loses you 100 points.\n" + 
             "Stepping on a slippy yolk from the egg launcher loses you 100 points.\n" + 
             "Using the coffee item, the bread item, the lanyard item or the wet floor sign item earns you 1000 points.\n" + 
-            "The night event earns you ... points by...\n" + 
-            "The snow event earns you ... points by ...\n" + 
-            "The airstrike event earns you ... points by...\n" + 
-            "The duck event earns you ... points by...\n" + 
-            "The bus event earns you ... points by...\n" + 
             "Fulfilling the requirements for a challenge for the first time each game will earn you points, as shown on the challenges page.\n" + 
             "At the end of the game, you earn 500 points for every second remaining on the timer.\n\n" + 
-            "Some events are triggered at a random time, others are triggered when you reach a hidden point on the map. Events may make the game harder, but all will have a positive impact on your score.\n\n" + 
-            "The night event does a thing.\n" + 
+            "Some events are triggered at a random time, others are triggered when you reach a hidden point on the map.\n" + 
+            "Events may make the game harder, but all will have a positive impact on your score.\n\n" + 
+            "The night event hides geese and items outside a small area around you. You can't fire at geese you can't see, but during night, earned score is doubled.\n" + 
             "The snow event does a thing.\n" + 
             "The airstrike event does a thing.\n" + 
             "The duck event does a thing.\n" + 
@@ -264,6 +260,15 @@ public class Hud {
       }
       default -> {
       }
+    }
+    if (session.getNightActive()) {
+      Gdx.gl.glEnable(GL20.GL_BLEND);
+      shapeRenderer.setProjectionMatrix(projectionMatrix);
+      shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+      shapeRenderer.setColor(0f, 0f, 0f, 0.75f);
+      shapeRenderer.rect(0, 0, width, height);
+      shapeRenderer.end();
+      Gdx.gl.glDisable(GL20.GL_BLEND);
     }
   }
 

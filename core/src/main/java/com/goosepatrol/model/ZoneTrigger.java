@@ -16,7 +16,7 @@ public class ZoneTrigger {
     this.spawnY = spawnY;
   }
 
-  public boolean isMet(Rectangle playerBox){
+  public boolean isMet(Rectangle playerBox) {
     if (!triggered && area.overlaps(playerBox)){
       triggered = true;
       return true;
@@ -24,15 +24,19 @@ public class ZoneTrigger {
     return false;
   }
 
-  public boolean hasBeenMet(){
+  public boolean hasBeenMet() {
     return triggered;
   }
 
-  public float getSpawnX(){
+  public float getSpawnX() {
     return spawnX;
   }
 
-  public float getSpawnY(){
+  public float getSpawnY() {
     return spawnY;
+  }
+
+  public Rectangle getArea() {
+    return area;
   }
 }

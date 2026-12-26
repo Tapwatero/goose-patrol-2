@@ -71,8 +71,17 @@ public class GameSession {
   private String achievementMessage;
   private double achievementMessageTime;
 
-  private boolean nightActive=false;
-  private float nightDuration=0.0f;
+  // Event variables for managing duration/completion and status
+  private boolean nightActive = false;
+  private float nightDuration = 0.0f;
+  private boolean snowActive = false;
+  private float snowDuration = 0.0f;
+  private boolean airstrikeActive = false;
+  private float airstrikeDuration = 0.0f;
+  private boolean rescueActive = false;
+  private float rescueDuration = 0.0f;
+  private boolean busActive = false;
+  private boolean busCompleted = false;
 
   // Local achievements (They are duplicated so as to prevent overwriting true achievements when not achieved in the current run)
   private boolean untouchable = true;
@@ -280,7 +289,7 @@ public class GameSession {
     updateProjectile(frame);
     updateWetFloorSigns(delta);
     updateSafetyApp(delta);
-    updateNightEvent(delta);
+    updateEvents(delta);
     updateAchievements();
   }
 
@@ -296,10 +305,10 @@ public class GameSession {
         if (sound != null) {
           if (item.getReward() != Items.EGGLAUNCHER) {
             sound.playSound(sound.itemAcquire1, 0.75f);
-            score += 100;
+            addScoreWithMultiplier(100);
           } else {
             sound.playSound(sound.itemAcquire2, 0.2f);
-            score += 100;
+            addScoreWithMultiplier(100);
           }
         }
       }
@@ -381,7 +390,7 @@ public class GameSession {
 
     if (gooseMan.getState() == GooseMan.State.DEFEATED) {
       gooseManDefeated = true;
-      score += 10000*gooseMan.scoreMultiplier();
+      addScoreWithMultiplier(10000*gooseMan.scoreMultiplier());
       score += ((int) clock.getTimeLeft()) * 500;
       if (untouchable == true) {
         score += 10000;
@@ -405,7 +414,7 @@ public class GameSession {
 
   // Throws and moves the bread, and feeds the geese; a goose that gets full lays an egg (FR_BREAD, FR_FULLNESS).
   private void throwBread(float frame) {
-    Projectile thrown = dispenser.update(frame, player.getBounds(), geese, gooseMan, projectiles);
+    Projectile thrown = dispenser.update(frame, player.getBounds(), geese, gooseMan, projectiles, nightActive);
     if (thrown != null) {
       if (sound != null) {
         sound.playSound(sound.itemThrow1, 0.25f);
@@ -429,7 +438,7 @@ public class GameSession {
               sound.playSound(sound.gooseFlap1, 1f);
             }
             geeseFed++;
-            score += 100*target.scoreMultiplier();
+            addScoreWithMultiplier(100*target.scoreMultiplier());
             Rectangle box = target.getBounds();
             int isWhite = 0;
             if (target.getKind() == GooseKind.WHITE) {
@@ -451,7 +460,7 @@ public class GameSession {
           if (sound != null) {
             sound.playSound(sound.spinachHit1, 1f);
           }
-          score += 1000;
+          addScoreWithMultiplier(1000);
         }
       } else if (attack.getProjectileType() == ProjectileType.EGG) {
         if (attack.update(frame)) {
@@ -471,7 +480,7 @@ public class GameSession {
                   sound.playSound(sound.gooseFlap1, 1f);
                 }
                 geeseFed++;
-                score += 100*target.scoreMultiplier();
+                addScoreWithMultiplier(100*target.scoreMultiplier());
               }
             }
           }
@@ -516,7 +525,7 @@ public class GameSession {
         safetyApp.setInputState(false);
       } else if (victoryState == true) {
         sound.playSound(sound.appBeep2, 0.5f);
-        score += 100;
+        addScoreWithMultiplier(100);
         successfulCheckIns += 1;
         safetyApp.setVictoryState(false);
       } else if (failureState == true) {
@@ -628,14 +637,49 @@ public class GameSession {
     }
   }
 
-  public void updateNightEvent(float delta){
-    if (nightDuration>0.0f) {
-            nightDuration=Math.max(0,nightDuration-delta);
+  public void updateEvents(float delta){
+    if (nightDuration > 0.0f) {
+      nightDuration = Math.max(0, nightDuration-delta);
     } else if (nightActive) {
-      nightActive=false;
-      if (sound!= null) {
+      nightActive = false;
+      if (sound != null) {
         sound.switchMusic(SoundSystem.Songs.DEFAULT);
         sound.disposeEventMusic(SoundSystem.Songs.NIGHT);
+      }
+    }
+    if (snowDuration > 0.0f) {
+      snowDuration = Math.max(0, snowDuration-delta);
+    } else if (snowActive) {
+      snowActive = false;
+      if (sound != null) {
+        sound.switchMusic(SoundSystem.Songs.DEFAULT);
+        sound.disposeEventMusic(SoundSystem.Songs.SNOW);
+      }
+    }
+    if (airstrikeDuration > 0.0f) {
+      airstrikeDuration = Math.max(0, airstrikeDuration-delta);
+    } else if (airstrikeActive) {
+      airstrikeActive = false;
+      if (sound != null) {
+        sound.switchMusic(SoundSystem.Songs.DEFAULT);
+        sound.disposeEventMusic(SoundSystem.Songs.STRIKE);
+      }
+    }
+    if (rescueDuration > 0.0f) {
+      rescueDuration = Math.max(0, rescueDuration-delta);
+    } else if (rescueActive) {
+      rescueActive = false;
+      if (sound != null) {
+        sound.switchMusic(SoundSystem.Songs.DEFAULT);
+        sound.disposeEventMusic(SoundSystem.Songs.RESCUE);
+      }
+    }
+    if (busCompleted) {
+      busActive = false;
+      busCompleted = false;
+      if (sound!= null) {
+        sound.switchMusic(SoundSystem.Songs.DEFAULT);
+        sound.disposeEventMusic(SoundSystem.Songs.BUS);
       }
     }
   }
@@ -653,7 +697,7 @@ public class GameSession {
               sound.playSound(sound.coffeeDrink1, 1f);
             }
             itemsUsed++;
-            score+=1000;
+            addScoreWithMultiplier(1000);
           } else {
             // If there is already a boost, return the unused coffee to the inventory
             inventory.addItem(Items.COFFEE, 1);
@@ -666,7 +710,7 @@ public class GameSession {
             dispenser.dispenseBoost(2f, 10f);
             setHudMessage("Bread dispenser boost!\n2x dispense rate for 10 seconds!", 5);
             itemsUsed++;
-            score+=1000;
+            addScoreWithMultiplier(1000);
           } else {
             // If there is already a boost, return the unused bread to the inventory
             inventory.addItem(Items.BREAD, 1);
@@ -681,7 +725,7 @@ public class GameSession {
               sound.playSound(sound.lanyardEquip1, 0.75f);
             }
             itemsUsed++;
-            score+=1000;
+            addScoreWithMultiplier(1000);
           } else {
             inventory.addItem(Items.LANYARD, 1);
             setHudMessage("You can only wear one lanyard at a time!", 5);
@@ -700,7 +744,7 @@ public class GameSession {
           }
           itemsUsed++;
           item4Used = true;
-          score+=1000;
+          addScoreWithMultiplier(1000);
           break;
         case SAFETYAPP:
           if (safetyApp.secondsLeftToRecharge() <= 0) {
@@ -715,7 +759,7 @@ public class GameSession {
           }
           break;
         case SPINACH:
-          Projectile spinach = dispenser.update(player.getBounds(), geese, gooseMan, projectiles, ProjectileType.SPINACH);
+          Projectile spinach = dispenser.update(player.getBounds(), geese, gooseMan, projectiles, ProjectileType.SPINACH, nightActive);
           if (spinach == null) {
             inventory.addItem(Items.SPINACH, 1);
             setHudMessage("There are no geese nearby!", 5);
@@ -730,7 +774,7 @@ public class GameSession {
           }
           break;
         case EGGLAUNCHER:
-          Projectile egg = dispenser.update(player.getBounds(), geese, gooseMan, projectiles, ProjectileType.EGG);
+          Projectile egg = dispenser.update(player.getBounds(), geese, gooseMan, projectiles, ProjectileType.EGG, nightActive);
           if (egg == null) {
             inventory.addItem(Items.EGGLAUNCHER, 1);
             setHudMessage("There are no geese nearby!", 5);
@@ -758,29 +802,35 @@ public class GameSession {
         if (sound != null) {
           sound.switchMusic(SoundSystem.Songs.BUS);
         }
+        busActive = true;
         break;
       case DUCK_ESCORT:
         if (sound != null) {
           sound.switchMusic(SoundSystem.Songs.RESCUE);
         }
+        rescueActive = true;
+        rescueDuration = GameConfig.RESCUE_DURATION;
         break;
       case NIGHT:
         if (sound != null) {
           sound.switchMusic(SoundSystem.Songs.NIGHT);
         }
-        nightActive=true;
-        nightDuration=GameConfig.NIGHT_DURATION;
-        setHudMessage("Night triggered", 5);
+        nightActive = true;
+        nightDuration = GameConfig.NIGHT_DURATION;
         break;
       case ICE:
         if (sound != null) {
           sound.switchMusic(SoundSystem.Songs.SNOW);
         }
+        snowActive = true;
+        snowDuration = GameConfig.SNOW_DURATION;
         break;
       case AIRSTRIKE:
         if (sound != null) {
           sound.switchMusic(SoundSystem.Songs.STRIKE);
         }
+        airstrikeActive = true;
+        airstrikeDuration = GameConfig.AIRSTRIKE_DURATION;
         break;
     }
   }
@@ -915,6 +965,22 @@ public class GameSession {
     return nightActive;
   }
 
+  public Boolean getSnowActive() {
+    return snowActive;
+  }
+
+  public Boolean getAirstrikeActive() {
+    return airstrikeActive;
+  }
+
+  public Boolean getRescueActive() {
+    return rescueActive;
+  }
+
+  public Boolean getBusActive() {
+    return busActive;
+  }
+
   public List<List<String>> getTopFive() {
     return top5;
   }
@@ -959,5 +1025,36 @@ public class GameSession {
 
   public Double getAchievementMessageTime() {
     return achievementMessageTime;
+  }
+
+  //Draws a circle around the player. Used in GooseView and GooseManView to only draw geese inside the fog-of-war effect. 
+  //Depending on the boolean, the goose simply won't be passed to the renderer.
+  public Boolean checkNightRenderGeese(Feedable goose) {
+    Circle area = new Circle(player.getBounds().x, player.getBounds().y, GameConfig.NIGHT_RADIUS);
+    if (Intersector.overlaps(area, goose.getBounds())) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  //Does the same as above but with items.
+  public Boolean checkNightRenderItem(ItemPickup item) {
+    Circle area = new Circle(player.getBounds().x, player.getBounds().y, GameConfig.NIGHT_RADIUS);
+    ZoneTrigger zone = item.getTrigger();
+    if (Intersector.overlaps(area, zone.getArea())) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  // Adds score with multipliers for events. Only used for basic sorts of actions, so stuff like achievements give consistent values
+  public void addScoreWithMultiplier(int addedScore) {
+    int multiplier = 1;
+    if (nightActive) {
+      multiplier *= 2;
+    }
+    score += addedScore*multiplier;
   }
 }
