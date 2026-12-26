@@ -127,7 +127,7 @@ public class Hud {
             "Some events are triggered at a random time, others are triggered when you reach a hidden point on the map.\n" + 
             "Events may make the game harder, but all will have a positive impact on your score.\n\n" + 
             "The night event hides geese and items outside a small area around you. You can't fire at geese you can't see, but during night, earned score is doubled.\n" + 
-            "The snow event does a thing.\n" + 
+            "The snow event makes movement a lot more slippery, but you can cross the frozen lake. Earned score is doubled and the event won't end while on the lake...\n" + 
             "The airstrike event does a thing.\n" + 
             "The duck event does a thing.\n" + 
             "The bus event does a thing.\n", 0, height - (height/4) - (height/16), width, Align.center, true);
@@ -177,9 +177,10 @@ public class Hud {
             "Elusive Target - Beat the game without locating Goose Man with the campus safety app item - 2000 - " + getAchievedString(achievements.get(22)) + "\n" + 
             "Having a Gander - Use the campus safety app and insert the correct check-in code five times in one game - 1000 - " + getAchievedString(achievements.get(23)) + "\n" + 
             "Martyr - " + achievementRedactor(achievements.get(24), 24) + " - 10000 - " + getAchievedString(achievements.get(24)) + "\n" + 
-            "Bachelor - Beat the game - 500 - " + getAchievedString(achievements.get(25)) + "\n" + 
-            "Master - Beat the game with a score of at least 25000 - 500 - " + getAchievedString(achievements.get(26)) + "\n" + 
-            "Doctor - Beat the game with a score of at least 50000 - 500 - " + getAchievedString(achievements.get(27)), 0, height - (height/4) - (height/16), width, Align.center, true);
+            "Snowhere to Run - " + achievementRedactor(achievements.get(25), 25) + " - 10000 - " + getAchievedString(achievements.get(25)) + "\n" + 
+            "Bachelor - Beat the game - 500 - " + getAchievedString(achievements.get(26)) + "\n" + 
+            "Master - Beat the game with a score of at least 25000 - 500 - " + getAchievedString(achievements.get(27)) + "\n" + 
+            "Doctor - Beat the game with a score of at least 50000 - 500 - " + getAchievedString(achievements.get(28)), 0, height - (height/4) - (height/16), width, Align.center, true);
             break;
         }
       }
@@ -327,6 +328,8 @@ public class Hud {
           return "Fail the check-in code";
         case 24:
           return "Lose within one minute";
+        case 25:
+          return "Stay in the snow event for a minute longer than intended";
         default:
           return "[REDACTED]";
       }

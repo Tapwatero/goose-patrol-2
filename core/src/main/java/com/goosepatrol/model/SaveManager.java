@@ -101,6 +101,9 @@ public class SaveManager {
     /** Lose within 1 minute */
     private boolean martyr = achievements.getBoolean("Martyr", false);
 
+    /** Stay in the snow event for a minute longer than intended */
+    private boolean snowheretorun = achievements.getBoolean("Snowhere to Run", false);
+
     /** Beat the game */
     private boolean bachelor = achievements.getBoolean("Bachelor", false);
 
@@ -112,8 +115,8 @@ public class SaveManager {
 
     private List<Boolean> global = new ArrayList<Boolean>(Arrays.asList(untouchable, eggsinonebasket, tourofcampus, bestthingsince, sittingducks, 
         goodforthegoose, goodforthegander, scrambledeggs, devilledeggs, bornandbread, sliphazard, resourceful, eventful, thebeautyofit, genevasuggestion, 
-        projecthailmary, arrhythmiaaddict, popeye, anatidaephobia, lethargic, duckandcover, beentherebuddy, elusivetarget, havingagander, martyr, bachelor, 
-        master, doctor));
+        projecthailmary, arrhythmiaaddict, popeye, anatidaephobia, lethargic, duckandcover, beentherebuddy, elusivetarget, havingagander, martyr, snowheretorun,
+        bachelor, master, doctor));
 
     public List<List<String>> retrieveScore() {
         Map<String, ?> scores = save.get();
@@ -165,9 +168,10 @@ public class SaveManager {
         achievements.putBoolean("Elusive Target", local.get(22));
         achievements.putBoolean("Having a Gander", local.get(23));
         achievements.putBoolean("Martyr", local.get(24));
-        achievements.putBoolean("Bachelor", local.get(25));
-        achievements.putBoolean("Master", local.get(26));
-        achievements.putBoolean("Doctor", local.get(27));
+        achievements.putBoolean("Snowhere to Run", local.get(25));
+        achievements.putBoolean("Bachelor", local.get(26));
+        achievements.putBoolean("Master", local.get(27));
+        achievements.putBoolean("Doctor", local.get(28));
         achievements.flush();
         // Saves the highest score of each given name.
         if (save.contains(name)) {

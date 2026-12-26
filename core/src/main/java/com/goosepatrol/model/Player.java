@@ -24,6 +24,8 @@ public class Player {
 
   private final Vector2 velocity = new Vector2();
   private final Vector2 direction = new Vector2();
+  private float eggSlippyModifier = 1;
+  private float snowSlippyModifier = 1;
   private float slippyModifier = 1;
   private Facing facing = Facing.DOWN;
 
@@ -45,7 +47,7 @@ public class Player {
    * Moves the student by one frame. The student turns to face the keys, speeds up towards full speed in the keys'
    * direction or slows to a stop, then moves across and up, stopping at the map's edges and at walls.
    */
-  public void update(float inputX, float inputY, float delta, CampusMap map) {
+  public void update(float inputX, float inputY, float delta, CampusMap map, boolean isSnow) {
     facing = facingFor(inputX, inputY, facing);
     direction.set(inputX, inputY);
     if (direction.len2() > 1) {
@@ -58,16 +60,22 @@ public class Player {
     } else if (boostSecondsLeft == 0 || boostSecondsLeft < 0) {
       speedBoost = 1;
     }
+    if (isSnow) {
+      snowSlippyModifier = GameConfig.SNOW_SLIPPINESS_MODIFIER;
+    } else {
+      snowSlippyModifier = 1;
+    }
+    slippyModifier = Math.min(eggSlippyModifier, snowSlippyModifier);
     velocity.x = approach(velocity.x, direction.x * topSpeed, Math.abs(direction.x), delta, slippyModifier);
     velocity.y = approach(velocity.y, direction.y * topSpeed, Math.abs(direction.y), delta, slippyModifier);
     if (velocity.isZero()) {
-      setSlippyModifier(false);
+      setEggSlippyModifier(false);
     }
     // A blocked move loses speed on that axis only, so the student slides along walls.
-    if (body.moveX(velocity.x * delta, map)) {
+    if (body.moveX(velocity.x * delta, map, isSnow)) {
       velocity.x = 0;
     }
-    if (body.moveY(velocity.y * delta, map)) {
+    if (body.moveY(velocity.y * delta, map, isSnow)) {
       velocity.y = 0;
     }
   }
@@ -138,17 +146,17 @@ public class Player {
     return new Rectangle(body.getBounds());
   }
 
-  public void setSlippyModifier(boolean slippy) {
+  public void setEggSlippyModifier(boolean slippy) {
     if (slippy) {
-      slippyModifier = GameConfig.EGG_SLIPPINESS_MODIFIER;
+      eggSlippyModifier = GameConfig.EGG_SLIPPINESS_MODIFIER;
       return;
     }
-    slippyModifier = 1f;
+    eggSlippyModifier = 1f;
     return;
   }
 
-  public float getSlippyModifier() {
-    return slippyModifier;
+  public float getEggSlippyModifier() {
+    return eggSlippyModifier;
   }
 
   public Vector2 getVelocity() {

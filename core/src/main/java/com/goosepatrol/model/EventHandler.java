@@ -39,11 +39,11 @@ public class EventHandler {
         "The U2 has arrived!");
     addIfOnMap(events, map.getItemZone(ESCORT_ZONE), Events.DUCK_ESCORT,
         "A duck has gotten lost! Protect them from the geese as they walk along the lake.");
-    AddTimerEvent(events,5,Events.NIGHT,
+    AddTimerEvent(events, 5, Events.NIGHT,
       "It's getting late... Vision reduced until daybreak, but earn 2x points.");
-    AddTimerEvent(events,60,Events.ICE,
-      "It's snowing! Movement is more slippery, but the lake is frozen over.");
-    AddTimerEvent(events,120,Events.AIRSTRIKE,
+    AddTimerEvent(events, 60, Events.ICE,
+      "It's snowing! Movement is more slippery, but the lake is frozen over and you earn 2x points.");
+    AddTimerEvent(events, 120, Events.AIRSTRIKE,
       "Geese are flying overhead... LOOK OUT!");
     return events;
   }

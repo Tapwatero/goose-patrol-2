@@ -1,9 +1,8 @@
 package com.goosepatrol.model;
 
-import java.util.function.Function;
-
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import java.util.function.BiFunction;
 
 final class MovingBox {
   /** The box in map pixels, with its bottom-left corner at (x, y). */
@@ -14,22 +13,22 @@ final class MovingBox {
   }
 
   // Moves across, stopping at the map's walls (solids and deep water).
-  boolean moveX(float dx, CampusMap map) {
-    return moveX(dx, map, map::wallOverlapping);
+  boolean moveX(float dx, CampusMap map, boolean isSnow) {
+    return moveX(dx, map, map::wallOverlapping, isSnow);
   }
 
   // Moves across, keeping the box inside the map and out of walls. True means the move was cut short.
-  boolean moveX(float dx, CampusMap map, Function<Rectangle, Rectangle> wallAt) {
+  boolean moveX(float dx, CampusMap map, BiFunction<Rectangle, Boolean, Rectangle> wallAt, boolean isSnow) {
     if (dx == 0) {
       return false;
     }
     float oldX = bounds.x;
     float wantedX = oldX + dx;
     bounds.x = MathUtils.clamp(wantedX, 0, map.getWidth() - bounds.width);
-    Rectangle wall = wallAt.apply(bounds);
+    Rectangle wall = wallAt.apply(bounds, isSnow);
     if (wall != null) {
       bounds.x = dx > 0 ? wall.x - bounds.width : wall.x + wall.width; // right against the wall's near side
-      if (wallAt.apply(bounds) != null) {
+      if (wallAt.apply(bounds, isSnow) != null) {
         bounds.x = oldX; 
       }
     }
@@ -37,22 +36,22 @@ final class MovingBox {
   }
 
   // Moves up or down, the same way as moveX.
-  boolean moveY(float dy, CampusMap map) {
-    return moveY(dy, map, map::wallOverlapping);
+  boolean moveY(float dy, CampusMap map, boolean isSnow) {
+    return moveY(dy, map, map::wallOverlapping, isSnow);
   }
 
   // Moves up or down, the same way as moveX.
-  boolean moveY(float dy, CampusMap map, Function<Rectangle, Rectangle> wallAt) {
+  boolean moveY(float dy, CampusMap map, BiFunction<Rectangle, Boolean, Rectangle> wallAt, boolean isSnow) {
     if (dy == 0) {
       return false;
     }
     float oldY = bounds.y;
     float wantedY = oldY + dy;
     bounds.y = MathUtils.clamp(wantedY, 0, map.getHeight() - bounds.height);
-    Rectangle wall = wallAt.apply(bounds);
+    Rectangle wall = wallAt.apply(bounds, isSnow);
     if (wall != null) {
       bounds.y = dy > 0 ? wall.y - bounds.height : wall.y + wall.height;
-      if (wallAt.apply(bounds) != null) {
+      if (wallAt.apply(bounds, isSnow) != null) {
         bounds.y = oldY;
       }
     }

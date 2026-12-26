@@ -17,7 +17,7 @@ class PlayerTest {
   private static void hold(Player player, float x, float y, float seconds, CampusMap map) {
     int frames = Math.round(seconds * 60);
     for (int i = 0; i < frames; i++) {
-      player.update(x, y, FRAME, map);
+      player.update(x, y, FRAME, map, false);
     }
   }
 

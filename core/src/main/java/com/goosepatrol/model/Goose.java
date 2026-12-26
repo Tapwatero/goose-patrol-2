@@ -95,10 +95,11 @@ public class Goose implements Feedable {
     velocity.set(direction).scl(Math.min(goose_velocity, distance / delta));
 
     // Each axis separately, so a goose blocked across can still slide up or down.
-    if (body.moveX(velocity.x * delta, map, b -> blockingBox(b, map, flock))) {
+    // A dummy boolean is passed through the lambda to allow the BiFunction in MovingBox, and thus the snow event, to work.
+    if (body.moveX(velocity.x * delta, map, (b, dummy) -> blockingBox(b, map, flock), false)) {
       velocity.x = 0;
     }
-    if (body.moveY(velocity.y * delta, map, b -> blockingBox(b, map, flock))) {
+    if (body.moveY(velocity.y * delta, map, (b, dummy) -> blockingBox(b, map, flock), false)) {
       velocity.y = 0;
     }
   }

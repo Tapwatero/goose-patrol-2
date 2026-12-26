@@ -151,7 +151,10 @@ public final class GameConfig {
   public static final float NIGHT_RADIUS = 100f;
 
   /** Controls how long, in seconds, the snow event lasts. */
-  public static final float SNOW_DURATION = 20.0f;
+  public static final float SNOW_DURATION = 10.0f;
+
+  /** Controls the slippiness during the snow event. Lower values are more slippy. */
+  public static final float SNOW_SLIPPINESS_MODIFIER = 0.15f;
 
   /** Controls how long, in seconds, the airstrike event lasts. */
   public static final float AIRSTRIKE_DURATION = 20.0f;

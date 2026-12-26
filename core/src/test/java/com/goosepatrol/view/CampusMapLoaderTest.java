@@ -61,8 +61,8 @@ class CampusMapLoaderTest {
     assertEquals(160, campus.getWidth());
     assertEquals(80, campus.getHeight());
     assertEquals(new Vector2(24, 40), campus.getStudentStart());
-    assertNotNull(campus.wallOverlapping(new Rectangle(40, 20, 4, 4)));
-    assertNull(campus.wallOverlapping(new Rectangle(0, 0, 4, 4)));
+    assertNotNull(campus.wallOverlapping(new Rectangle(40, 20, 4, 4), false));
+    assertNull(campus.wallOverlapping(new Rectangle(0, 0, 4, 4), false));
   }
 
   @Test
@@ -76,6 +76,6 @@ class CampusMapLoaderTest {
 
     CampusMap campus = CampusMapLoader.fromTiledMap(map);
 
-    assertNotNull(campus.wallOverlapping(new Rectangle(110, 40, 4, 4)));
+    assertNotNull(campus.wallOverlapping(new Rectangle(110, 40, 4, 4), false));
   }
 }

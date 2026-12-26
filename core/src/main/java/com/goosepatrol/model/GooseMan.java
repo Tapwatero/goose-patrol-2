@@ -52,14 +52,14 @@ public class GooseMan implements Feedable{
   public GooseMan(Vector2 centre, CampusMap map, Random random){
     body = new MovingBox(centre.x - WIDTH / 2, centre.y - HEIGHT / 2, WIDTH, HEIGHT);
     this.random = random;
-    pickTarget(map);
+    pickTarget(map, false);
   }
 
   /**
    * Moves the goose man by one frame. The goose man turns to face the target point, then walks towards it at
    * {@link GameConfig#GOOSE_VELOCITY}, moves across and up, stopping at the map's edges and at walls.
    */
-  public void update(float delta, CampusMap map) {
+  public void update(float delta, CampusMap map, boolean isSnow) {
     if (state == State.DEFEATED) {
       velocity.x = 0;
       velocity.y = 0;
@@ -70,21 +70,21 @@ public class GooseMan implements Feedable{
     direction.set(target).sub(box.x + WIDTH / 2, box.y + HEIGHT / 2);
     if (direction.len2() < 1) {
       velocity.setZero();
-      pickTarget(map);
+      pickTarget(map, isSnow);
       return;
     }
     direction.nor();
     facing = facingFor(direction, facing);
     velocity.set(direction).scl(GameConfig.GOOSE_VELOCITY*spinachSpeedModifier);
 
-    if (body.moveX(velocity.x * delta, map, map::solidOverlapping)) {
+    if (body.moveX(velocity.x * delta, map, map::wallOverlapping, isSnow)) {
       velocity.x = 0;
     }
-    if (body.moveY(velocity.y * delta, map, map::solidOverlapping)) {
+    if (body.moveY(velocity.y * delta, map, map::wallOverlapping, isSnow)) {
       velocity.y = 0;
     }
     if (velocity.x == 0 || velocity.y == 0) {
-      pickTarget(map); 	// stuck against a wall, so give up on this point
+      pickTarget(map, isSnow); 	// stuck against a wall, so give up on this point
     }
 }
 
@@ -99,12 +99,12 @@ public class GooseMan implements Feedable{
       return current;
     }
 
-  private void pickTarget(CampusMap map) {
+  private void pickTarget(CampusMap map, boolean isSnow) {
     Rectangle spot = new Rectangle(0, 0, WIDTH, HEIGHT);
     do {
       spot.setPosition(random.nextFloat() * (map.getWidth() - WIDTH),
           random.nextFloat() * (map.getHeight() - HEIGHT));
-    } while (map.solidOverlapping(spot) != null);
+    } while (map.wallOverlapping(spot, isSnow) != null);
     spot.getCenter(target);
   }
 

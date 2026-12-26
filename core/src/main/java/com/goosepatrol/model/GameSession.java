@@ -109,6 +109,7 @@ public class GameSession {
   private boolean elusivetarget = false; //TODO: Implement
   private boolean havingagander = false;
   private boolean martyr = false;
+  private boolean snowheretorun = false; //TODO: Implement
   private boolean bachelor = false;
   private boolean master = false;
   private boolean doctor = false;
@@ -279,7 +280,7 @@ public class GameSession {
       return;
     }
     updateSlippyValue();
-    player.update(moveX, moveY, frame, map);
+    player.update(moveX, moveY, frame, map, snowActive);
     updateFootsteps();
     updateItemPickups();
     updateHiddenEvents();
@@ -386,7 +387,7 @@ public class GameSession {
       return;
     }
     
-    gooseMan.update(frame,map);
+    gooseMan.update(frame, map, snowActive);
 
     if (gooseMan.getState() == GooseMan.State.DEFEATED) {
       gooseManDefeated = true;
@@ -545,7 +546,7 @@ public class GameSession {
     for (int i = yolks.size() - 1; i >= 0; i--) {
       Circle yolk = yolks.get(i);
       if (Intersector.overlaps(yolk, player.getBounds())) {
-        player.setSlippyModifier(true);
+        player.setEggSlippyModifier(true);
         yolks.remove(yolk);
         if (sound != null) {
           sound.playSound(sound.eggSlip1, 1f);
@@ -649,7 +650,7 @@ public class GameSession {
     }
     if (snowDuration > 0.0f) {
       snowDuration = Math.max(0, snowDuration-delta);
-    } else if (snowActive) {
+    } else if (snowActive && !map.inDeepWater(player.getBounds()) && !map.inDeepWater(gooseMan.getBounds())) {
       snowActive = false;
       if (sound != null) {
         sound.switchMusic(SoundSystem.Songs.DEFAULT);
@@ -840,10 +841,10 @@ public class GameSession {
     if (sound != null) {
       sound.pauseMusic();
     }
-    List<Boolean> local = new ArrayList<Boolean>(Arrays.asList(untouchable, eggsinonebasket, tourofcampus, bestthingsince, sittingducks, 
-        goodforthegoose, goodforthegander, scrambledeggs, devilledeggs, bornandbread, sliphazard, resourceful, eventful, thebeautyofit, genevasuggestion, 
-        projecthailmary, arrhythmiaaddict, popeye, anatidaephobia, lethargic, duckandcover, beentherebuddy, elusivetarget, havingagander, martyr, bachelor, 
-        master, doctor));
+    List<Boolean> local = new ArrayList<Boolean>(Arrays.asList(untouchable, eggsinonebasket, tourofcampus, bestthingsince, sittingducks, goodforthegoose, 
+      goodforthegander, scrambledeggs, devilledeggs, bornandbread, sliphazard, resourceful, eventful, thebeautyofit, genevasuggestion, projecthailmary, 
+      arrhythmiaaddict, popeye, anatidaephobia, lethargic, duckandcover, beentherebuddy, elusivetarget, havingagander, martyr, snowheretorun, bachelor, master, 
+      doctor));
     if (save != null) {
       save.saveScore(local, name, Integer.toString(score));
       top5 = save.retrieveScore();
@@ -1005,8 +1006,9 @@ public class GameSession {
 
   public List<Boolean> getLocalAchievements() {
     List<Boolean> local = new ArrayList<Boolean>(Arrays.asList(untouchable, eggsinonebasket, tourofcampus, bestthingsince, sittingducks, goodforthegoose, 
-    goodforthegander, scrambledeggs, devilledeggs, bornandbread, sliphazard, resourceful, eventful, thebeautyofit, genevasuggestion, projecthailmary, 
-    arrhythmiaaddict, popeye, anatidaephobia, lethargic, duckandcover, beentherebuddy, elusivetarget, havingagander, martyr, bachelor, master, doctor));
+      goodforthegander, scrambledeggs, devilledeggs, bornandbread, sliphazard, resourceful, eventful, thebeautyofit, genevasuggestion, projecthailmary, 
+      arrhythmiaaddict, popeye, anatidaephobia, lethargic, duckandcover, beentherebuddy, elusivetarget, havingagander, martyr, snowheretorun, bachelor, master, 
+      doctor));
     return local;
   }
 
@@ -1053,6 +1055,9 @@ public class GameSession {
   public void addScoreWithMultiplier(int addedScore) {
     int multiplier = 1;
     if (nightActive) {
+      multiplier *= 2;
+    }
+    if (snowActive) {
       multiplier *= 2;
     }
     score += addedScore*multiplier;

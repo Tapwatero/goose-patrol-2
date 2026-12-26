@@ -44,9 +44,13 @@ public class CampusMap {
   }
 
   /** Finds a wall or deep water that a box overlaps, which is what stops the student (FR_MAP). */
-  public Rectangle wallOverlapping(Rectangle box) {
+  public Rectangle wallOverlapping(Rectangle box, Boolean isSnow) {
     Rectangle solid = solidOverlapping(box);
-    return solid != null ? solid : firstOverlapping(deepWater, box);
+    Rectangle solid2 = null;
+    if (!isSnow) {
+      solid2 = firstOverlapping(deepWater, box);
+    }
+    return solid != null ? solid : solid2;
   }
 
   /** Finds a solid wall that a box overlaps. Geese can swim, so only walls stop them. */
@@ -57,6 +61,10 @@ public class CampusMap {
   /** Says a box overlaps shallow water. Nothing uses it until a requirement says what shallow water does. */
   public boolean inShallowWater(Rectangle box) {
     return firstOverlapping(shallowWater, box) != null;
+  }
+
+  public boolean inDeepWater(Rectangle box) {
+    return firstOverlapping(deepWater, box) != null;
   }
 
   // The first area a box overlaps, or null. Touching an edge doesn't count.
