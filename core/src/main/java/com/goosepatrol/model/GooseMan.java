@@ -1,8 +1,11 @@
 package com.goosepatrol.model;
 
 import java.util.Random;
+
+import com.badlogic.gdx.math.Circle;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import java.util.List;
 
 /**
  * GooseMan movement (FR_BOSS),
@@ -59,7 +62,7 @@ public class GooseMan implements Feedable{
    * Moves the goose man by one frame. The goose man turns to face the target point, then walks towards it at
    * {@link GameConfig#GOOSE_VELOCITY}, moves across and up, stopping at the map's edges and at walls.
    */
-  public void update(float delta, CampusMap map, boolean isSnow) {
+  public void update(float delta, CampusMap map, boolean isSnow, List<WetFloorSign> signs) {
     if (state == State.DEFEATED) {
       velocity.x = 0;
       velocity.y = 0;
@@ -75,7 +78,19 @@ public class GooseMan implements Feedable{
     }
     direction.nor();
     facing = facingFor(direction, facing);
-    velocity.set(direction).scl(GameConfig.GOOSE_VELOCITY*spinachSpeedModifier);
+
+    float goose_velocity = GameConfig.GOOSE_VELOCITY;
+    goose_velocity *= spinachSpeedModifier;
+    for (int i = 0; i < signs.size(); i++) {
+      Circle signCircle = new Circle(signs.get(i).getPosition(), GameConfig.WETFLOOR_RADIUS);
+      Vector2 goose_position = new Vector2();
+      body.getBounds().getCenter(goose_position);
+      if (signCircle.contains(goose_position)) {
+        goose_velocity *= GameConfig.WETFLOOR_SLOWMULTIPLIER;
+        break;
+      }
+    }
+    velocity.set(direction).scl(goose_velocity);
 
     if (body.moveX(velocity.x * delta, map, map::wallOverlapping, isSnow)) {
       velocity.x = 0;

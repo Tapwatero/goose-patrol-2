@@ -387,7 +387,7 @@ public class GameSession {
       return;
     }
     
-    gooseMan.update(frame, map, snowActive);
+    gooseMan.update(frame, map, snowActive, wetFloorSigns);
 
     if (gooseMan.getState() == GooseMan.State.DEFEATED) {
       gooseManDefeated = true;
