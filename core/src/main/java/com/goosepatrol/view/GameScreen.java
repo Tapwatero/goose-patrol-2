@@ -27,6 +27,7 @@ public class GameScreen extends ScreenAdapter {
   private final GooseView gooseView;
   private final Runnable onRunEnded;
   private final GooseManView gooseManView;
+  private final BusView busView;
 
   private static final float VIEW_WIDTH = 480;
   private static final float VIEW_HEIGHT = 270;
@@ -47,6 +48,7 @@ public class GameScreen extends ScreenAdapter {
     this.playerView = new PlayerView(session);
     this.gooseView = new GooseView(session);
     this.gooseManView = new GooseManView(session);
+    this.busView = new BusView(session);
     this.onRunEnded = onRunEnded;
     this.playerView.updateCameraPosition(camera);
   }
@@ -75,6 +77,7 @@ public class GameScreen extends ScreenAdapter {
     gooseManView.draw(batch, camera);
     playerView.draw(batch, camera);
     gooseView.draw(batch, camera);
+    busView.draw(batch, camera);
 
     hudViewport.apply();
     hud.drawBackground(hudViewport.getCamera().combined, hudViewport.getWorldWidth(), hudViewport.getWorldHeight());
@@ -106,6 +109,7 @@ public class GameScreen extends ScreenAdapter {
     playerView.dispose();
     gooseView.dispose();
     gooseManView.dispose();
+    busView.dispose();
     hud.dispose();
   }
 }

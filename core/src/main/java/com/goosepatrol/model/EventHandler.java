@@ -35,9 +35,9 @@ public class EventHandler {
   /** Makes the run's events from the zones the map names. */
   public static List<EventHandler> addEvents(CampusMap map) {
     List<EventHandler> events = new ArrayList<>();
-    addIfOnMap(events, map.getItemZone(BUS_ZONE), Events.BUS,
-        "The U2 has arrived!");
-    addIfOnMap(events, map.getItemZone(ESCORT_ZONE), Events.DUCK_ESCORT,
+    addIfOnMap(events, map.getEventZone(BUS_ZONE), Events.BUS,
+        "The U2 has arrived! Who's getting off?");
+    addIfOnMap(events, map.getEventZone(ESCORT_ZONE), Events.DUCK_ESCORT,
         "A duck has gotten lost! Protect them from the geese as they walk along the lake.");
     AddTimerEvent(events, 5, Events.NIGHT,
       "It's getting late... Vision reduced until daybreak, but earn 2x points.");

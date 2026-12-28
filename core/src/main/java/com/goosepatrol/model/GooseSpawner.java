@@ -47,6 +47,11 @@ public class GooseSpawner {
     return arrivals;
   }
 
+  public Goose spawnSingle(Vector2 location) {
+    GooseKind kind = random.nextFloat() < GameConfig.WHITE_GOOSE_CHANCE ? GooseKind.WHITE : GooseKind.CANADIAN;
+    return new Goose(location, kind);
+  }
+
   /** How many geese a wave brings, counting waves from 1 (FR_SPAWN). */
   static int waveSize(int wave) {
     return GameConfig.FIRST_WAVE_SIZE + (wave - 1) * GameConfig.WAVE_GROWTH;

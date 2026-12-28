@@ -29,6 +29,9 @@ public class GameSession {
   private GooseMan gooseMan;
   private Boolean gooseManDefeated = false;
 
+  /** Null until the bus event has been triggered. */
+  private Bus bus;
+
   /** Brings the geese in waves (FR_SPAWN) null means no geese, as in most tests. */
   private final GooseSpawner spawner;
 
@@ -81,7 +84,6 @@ public class GameSession {
   private boolean rescueActive = false;
   private float rescueDuration = 0.0f;
   private boolean busActive = false;
-  private boolean busCompleted = false;
 
   // Local achievements (They are duplicated so as to prevent overwriting true achievements when not achieved in the current run)
   private boolean untouchable = true;
@@ -321,7 +323,7 @@ public class GameSession {
     Rectangle student = player.getBounds();
     for (EventHandler event : eventHandler) {
       //setHudMessage(String.valueOf(clock.getTimeLeft()), 5);
-      if ((event.check(student) || event.timeCheck(300-((int) clock.getTimeLeft())-1)) && event.getTriggered() == false) {
+      if ((event.check(student) || (event.timeCheck(300-((int) clock.getTimeLeft())-1)) && event.getTriggered() == false)) {
           event.setTriggered(true);
           triggerEvent(event.getEventCode());
           setHudMessage(event.getStory(), 5);
@@ -675,12 +677,23 @@ public class GameSession {
         sound.disposeEventMusic(SoundSystem.Songs.RESCUE);
       }
     }
-    if (busCompleted) {
-      busActive = false;
-      busCompleted = false;
-      if (sound!= null) {
-        sound.switchMusic(SoundSystem.Songs.DEFAULT);
-        sound.disposeEventMusic(SoundSystem.Songs.BUS);
+    if (busActive) {
+      Vector2 target = new Vector2();
+      bus.update(player.getBounds().getCenter(target), delta, map, geese);
+      if (sound != null) {
+        if (bus.checkDepositingFlag()) {
+          sound.playSound(sound.busHonk1, 1f);
+        }
+        if (bus.checkExitingFlag()) {
+          sound.playSound(sound.busSkid1, 1f);
+        }
+      }
+      if (bus.getState() == Bus.State.GONE) {
+        busActive = false;
+        if (sound != null) {
+          sound.switchMusic(SoundSystem.Songs.DEFAULT);
+          sound.disposeEventMusic(SoundSystem.Songs.BUS);
+        }
       }
     }
   }
@@ -803,6 +816,11 @@ public class GameSession {
         if (sound != null) {
           sound.switchMusic(SoundSystem.Songs.BUS);
         }
+        Vector2 spawnLocation = new Vector2();
+        while (spawnLocation == null) {
+          spawnLocation = busArrivalPlace(player.getBounds(), map);
+        }
+        bus = new Bus(spawnLocation, spawner);
         busActive = true;
         break;
       case DUCK_ESCORT:
@@ -1051,6 +1069,16 @@ public class GameSession {
     }
   }
 
+  //Does the same as above but with the bus event.
+  public Boolean checkNightRenderBus(Bus bus) {
+    Circle area = new Circle(player.getBounds().x, player.getBounds().y, GameConfig.NIGHT_RADIUS);
+    if (Intersector.overlaps(area, bus.getBounds())) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
   // Adds score with multipliers for events. Only used for basic sorts of actions, so stuff like achievements give consistent values
   public void addScoreWithMultiplier(int addedScore) {
     int multiplier = 1;
@@ -1061,5 +1089,19 @@ public class GameSession {
       multiplier *= 2;
     }
     score += addedScore*multiplier;
+  }
+
+  // A random place off screen, inside the map and clear of walls and geese; null if none is found.
+  private Vector2 busArrivalPlace(Rectangle student, CampusMap map) {
+    Vector2 place = new Vector2(GameConfig.SPAWN_DISTANCE, 0).setAngleDeg(random.nextFloat() * 360).add(student.x + student.width / 2, student.y + student.height / 2);
+    Rectangle box = new Rectangle(place.x - Bus.WIDTH / 2, place.y - Bus.HEIGHT / 2, Bus.WIDTH, Bus.HEIGHT);
+    if (map.contains(box) && map.wallOverlapping(box, false) == null) {
+      return place;
+    }
+    return null;
+  }
+
+  public Bus getBus() {
+    return bus;
   }
 }

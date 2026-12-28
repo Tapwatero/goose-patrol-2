@@ -130,7 +130,7 @@ public class Hud {
             "The snow event makes movement a lot more slippery, but you can cross the frozen lake. Earned score is doubled and the event won't end while on the lake...\n" + 
             "The airstrike event does a thing.\n" + 
             "The duck event does a thing.\n" + 
-            "The bus event does a thing.\n", 0, height - (height/4) - (height/16), width, Align.center, true);
+            "The bus event brings the U2 bus to you. Unfortunately, it's chock full of geese! Geese that earn 4x points...\n", 0, height - (height/4) - (height/16), width, Align.center, true);
             break;
         }
       } else if (session.getState() == RunState.ACHIEVEMENTS) {

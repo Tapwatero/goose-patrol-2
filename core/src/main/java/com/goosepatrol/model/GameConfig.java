@@ -88,7 +88,7 @@ public final class GameConfig {
   public static final float MIN_WAVE_GAP = 5f;
 
   /** The most geese on the map at once (FR_SPAWN, NFR_PERFORMANCE). */
-  public static final int MAX_GEESE = 20;
+  public static final int MAX_GEESE = 50;
 
   /** How far from the student a goose arrives, so off screen (FR_SPAWN). */
   public static final float SPAWN_DISTANCE = 360f;
@@ -147,7 +147,7 @@ public final class GameConfig {
   /** Controls how long, in seconds, the night event lasts. */
   public static final float NIGHT_DURATION = 20.0f;
 
-  /** Controls the size that geese will render in during the night event */
+  /** Controls the area where geese will render in during the night event */
   public static final float NIGHT_RADIUS = 100f;
 
   /** Controls how long, in seconds, the snow event lasts. */
@@ -161,6 +161,24 @@ public final class GameConfig {
 
   /** Controls how long, in seconds, the rescue event lasts. */
   public static final float RESCUE_DURATION = 20.0f;
+
+  /** Controls how many geese are deposited during the bus event. */
+  public static final int BUS_DEPOSIT_LOAD = 30;
+
+  /** Controls how long, in seconds, is between each goose being spawned from the bus. */
+  public static final float BUS_DEPOSIT_SPEED = 0.5f;
+
+  /** How fast the bus drives away after depositing its load, per second (FR_FULLNESS). */
+  public static final float BUS_EXIT_SPEED = 440f;
+
+  /** The constant velocity the bus will approach the player. (FR_GOOSE_MOVE)*/
+  public static final float BUS_VELOCITY = 200f;
+
+  /** Controls the area which, once reached, the bus starts to deposit its load.*/
+  public static final float BUS_DEPOSIT_RADIUS = 100f;
+
+  /** Controls the area which, once breached, the bus despawns.*/
+  public static final float BUS_EXIT_RADIUS = 300f;
 
   private GameConfig() {
   }

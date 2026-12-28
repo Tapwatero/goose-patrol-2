@@ -39,6 +39,9 @@ public class Goose implements Feedable {
   /** Indicates if the goose has been fed spinach. */
   private boolean isSpinach = false;
 
+  /** Indicates if the goose was spawned via the U2 bus */
+  private boolean isBus = false;
+
   /** The goose's collision box, in map pixels, which moves and stops at walls. */
   private final MovingBox body;
 
@@ -241,11 +244,22 @@ public class Goose implements Feedable {
     return isSpinach;
   }
 
+  public boolean isBus() {
+    return isBus;
+  }
+
+  public void setBus() {
+    isBus = true;
+  }
+
   public int scoreMultiplier() {
+    int modifier = 1;
     if (isSpinach) {
-      return GameConfig.SPINACH_SCORE_MODIFIER;
-    } else {
-      return 1;
+      modifier *= GameConfig.SPINACH_SCORE_MODIFIER;
     }
+    if (isBus) {
+      modifier *= 4;
+    }
+    return modifier;
   }
 }

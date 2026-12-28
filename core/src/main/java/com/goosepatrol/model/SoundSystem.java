@@ -52,6 +52,8 @@ public class SoundSystem {
     public Sound spinachHit1;
     public Sound eggHit1;
     public Sound eggSlip1;
+    public Sound busHonk1;
+    public Sound busSkid1;
 
     public ArrayList<Sound> playerFootstep;
     public ArrayList<Sound> gooseHiss;
@@ -113,6 +115,10 @@ public class SoundSystem {
         // Egg launcher sounds
         eggHit1 = Gdx.audio.newSound(Gdx.files.internal("sound/egg_hit_1.ogg"));
         eggSlip1 = Gdx.audio.newSound(Gdx.files.internal("sound/egg_slip_1.ogg"));
+
+        // Bus event sounds
+        busHonk1 = Gdx.audio.newSound(Gdx.files.internal("sound/bus_honk_1.ogg"));
+        busSkid1 = Gdx.audio.newSound(Gdx.files.internal("sound/bus_skid_1.ogg"));
 
         // Initialise groups of sounds for randomisation
         playerFootstep = new ArrayList<Sound>(
@@ -263,5 +269,7 @@ public class SoundSystem {
         spinachHit1.dispose();
         eggHit1.dispose();
         eggSlip1.dispose();
+        busHonk1.dispose();
+        busSkid1.dispose();
 	}
 }
